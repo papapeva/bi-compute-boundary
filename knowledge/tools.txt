@@ -1,0 +1,21 @@
+Инструменты стенда
+
+Docker Engine / Docker Desktop: https://docs.docker.com/engine/install/
+
+MinIO: https://docs.min.io/
+
+Apache Iceberg: https://iceberg.apache.org/docs/1.7.1/spark-getting-started/
+
+Apache Spark: https://spark.apache.org/downloads.html
+
+Trino (Iceberg connector): https://trino.io/docs/current/connector/iceberg.html
+
+ClickHouse: https://clickhouse.com/docs/ru/get-started/setup/install
+
+Apache Kylin (опционально): https://kylin.apache.org/docs/4.0.4/install/
+
+Apache Kafka (опционально): https://kafka.apache.org/quickstart/
+
+Apache Superset (опционально): https://superset.apache.org/admin-docs/installation/installation-methods/
+
+Python / k6 / Locust: устанавливаются через pip / пакетный менеджер ОС (генератор нагрузки пишешь сам на Python).
