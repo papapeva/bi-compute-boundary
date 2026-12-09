@@ -13,8 +13,8 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "chapter_1.md",
-                "mode": "source",
+                "file": "thesis/chapter_1.md",
+                "mode": "preview",
                 "source": false
               },
               "icon": "lucide-file",
@@ -190,11 +190,20 @@
   },
   "active": "036d2dd8a35c0421",
   "lastOpenFiles": [
+    "thesis/conclusion.md",
+    "thesis/introduction.md",
+    "thesis/chapter_1.md",
+    "chapter_1.md",
+    "thesis/chapter_2.md",
+    "thesis.md",
+    "benchmarks",
+    "config",
+    "thesis",
+    "knowledge/data_model.txt",
     "knowledge/cases_olap.txt",
     "knowledge/cases_mart.txt",
     "knowledge/cases_lakehouse.txt",
     "introduction.md",
-    "chapter_1.md",
     "chapter_2.md",
     "conclusion.md",
     "diploma.md"

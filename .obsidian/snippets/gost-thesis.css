@@ -1,0 +1,287 @@
+/* ==========================================================================
+   ГОСТ 7.32-2017 / Стандарт оформления ВКР для Obsidian
+   Активируется в заметках с frontmatter:
+     ---
+     cssclasses:
+       - gost
+     ---
+   Применяется в Reading View (как лист A4) и при Export to PDF (@media print).
+   ========================================================================== */
+
+/* --- Экранный режим: Reading View (.markdown-preview-view.gost) --- */
+.markdown-preview-view.gost {
+  font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+  font-size: 14pt;
+  line-height: 1.5;
+  background-color: var(--background-secondary);
+}
+
+.markdown-preview-view.gost .markdown-preview-sizer {
+  max-width: 210mm !important;
+  width: 210mm;
+  margin: 16px auto !important;
+  padding: 20mm 15mm 20mm 30mm !important;
+  background-color: #ffffff;
+  color: #000000;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
+  box-sizing: border-box;
+  --text-normal: #000000;
+  --text-muted: #222222;
+  --text-faint: #444444;
+  --h1-color: #000000;
+  --h2-color: #000000;
+  --h3-color: #000000;
+  --h4-color: #000000;
+  --bold-color: #000000;
+  --italic-color: #000000;
+  --link-color: #000000;
+  --link-external-color: #000000;
+  --table-border-color: #000000;
+  --table-header-background: #ffffff;
+  --table-row-background-hover: transparent;
+  --code-background: #f8f8f8;
+  --code-normal: #000000;
+}
+
+/* Скрыть блок Properties в Reading View для чистоты листа */
+.markdown-preview-view.gost .metadata-container {
+  display: none;
+}
+
+/* Заголовки в Reading View */
+.markdown-preview-view.gost h1 {
+  font-family: "Times New Roman", serif;
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.5;
+  text-transform: uppercase;
+  text-align: center;
+  text-indent: 0;
+  margin-top: 0;
+  margin-bottom: 14pt;
+  color: #000000;
+  border: none;
+}
+
+.markdown-preview-view.gost h2 {
+  font-family: "Times New Roman", serif;
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+  text-indent: 1.25cm;
+  margin-top: 18pt;
+  margin-bottom: 10pt;
+  color: #000000;
+  border: none;
+}
+
+.markdown-preview-view.gost h3,
+.markdown-preview-view.gost h4 {
+  font-family: "Times New Roman", serif;
+  font-size: 14pt;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: left;
+  text-indent: 1.25cm;
+  margin-top: 12pt;
+  margin-bottom: 6pt;
+  color: #000000;
+  border: none;
+}
+
+/* Абзацы: выравнивание по ширине + красная строка 1.25 см */
+.markdown-preview-view.gost p {
+  font-family: "Times New Roman", serif;
+  font-size: 14pt;
+  line-height: 1.5;
+  text-align: justify;
+  text-indent: 1.25cm;
+  margin-top: 0;
+  margin-bottom: 0;
+  hyphens: auto;
+  color: #000000;
+}
+
+/* Подписи таблиц (жирный абзац перед таблицей) — без красной строки, по левому краю */
+.markdown-preview-view.gost p:has(> strong:first-child):has(+ table),
+.markdown-preview-view.gost div:has(> p > strong:first-child) + div:has(> table) {
+  margin-top: 0;
+}
+
+.markdown-preview-view.gost .el-p:has(+ .el-table) p {
+  text-indent: 0;
+  text-align: left;
+  margin-top: 12pt;
+  margin-bottom: 4pt;
+}
+
+/* Списки: маркер-тире по ГОСТу, без лишних отступов */
+.markdown-preview-view.gost ul,
+.markdown-preview-view.gost ol {
+  font-family: "Times New Roman", serif;
+  font-size: 14pt;
+  line-height: 1.5;
+  margin-top: 4pt;
+  margin-bottom: 6pt;
+  padding-left: 1.8cm;
+  text-align: justify;
+  color: #000000;
+}
+
+.markdown-preview-view.gost ul {
+  list-style-type: "—  ";
+}
+
+.markdown-preview-view.gost li {
+  margin-bottom: 2pt;
+  text-indent: 0;
+}
+
+.markdown-preview-view.gost li p {
+  text-indent: 0;
+  margin: 0;
+}
+
+/* Таблицы по ГОСТу: 12pt, интервал 1.15, чёткая чёрная сетка */
+.markdown-preview-view.gost table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 4pt;
+  margin-bottom: 14pt;
+  font-family: "Times New Roman", serif;
+  font-size: 12pt;
+  line-height: 1.15;
+  color: #000000;
+}
+
+.markdown-preview-view.gost th,
+.markdown-preview-view.gost td {
+  border: 1px solid #000000 !important;
+  padding: 4pt 6pt;
+  text-align: left;
+  vertical-align: top;
+  text-indent: 0;
+  color: #000000;
+  background-color: #ffffff !important;
+}
+
+.markdown-preview-view.gost th {
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Код и ASCII-схемы */
+.markdown-preview-view.gost pre {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 10.5pt;
+  line-height: 1.25;
+  text-indent: 0;
+  background-color: #fafafa !important;
+  border: 1px solid #888888;
+  border-radius: 0;
+  padding: 8pt 10pt;
+  margin: 10pt 0;
+  color: #000000;
+  overflow-x: auto;
+}
+
+.markdown-preview-view.gost code {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 11.5pt;
+  color: #000000;
+  background-color: transparent !important;
+  padding: 0;
+}
+
+/* Разделители hr — скрываем в ГОСТ-верстке, т.к. по ГОСТу горизонтальные линии между параграфами не ставятся */
+.markdown-preview-view.gost hr {
+  border: none;
+  margin: 6pt 0;
+}
+
+/* Ссылки — чёрные, без подчёркивания */
+.markdown-preview-view.gost a {
+  color: #000000 !important;
+  text-decoration: none;
+}
+
+/* Формулы */
+.markdown-preview-view.gost mjx-container[display="true"] {
+  margin: 8pt 0 !important;
+  text-indent: 0;
+}
+
+/* --- Режим редактирования Live Preview (.markdown-source-view.gost) --- */
+/* Сохраняет комфортную тему редактора, но показывает шрифт и интервал ГОСТа */
+.markdown-source-view.mod-cm6.gost .cm-scroller {
+  font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+  font-size: 14pt;
+  line-height: 1.5;
+}
+
+/* --- Печать и Export to PDF (@media print) --- */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 20mm 15mm 20mm 30mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", serif;
+      font-size: 12pt;
+      color: #000000;
+    }
+  }
+
+  body,
+  .markdown-preview-view.gost,
+  .markdown-preview-view.gost .markdown-preview-sizer {
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    font-family: "Times New Roman", serif !important;
+    font-size: 14pt !important;
+    line-height: 1.5 !important;
+  }
+
+  .markdown-preview-view.gost h1 {
+    break-before: page;
+    page-break-before: always;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Первая глава / первый заголовок документа не рождает пустую первую страницу */
+  .markdown-preview-view.gost .el-h1:first-of-type h1 {
+    break-before: auto;
+    page-break-before: auto;
+  }
+
+  .markdown-preview-view.gost h2,
+  .markdown-preview-view.gost h3,
+  .markdown-preview-view.gost h4,
+  .markdown-preview-view.gost .el-p:has(+ .el-table) {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .markdown-preview-view.gost table {
+    font-size: 11.5pt !important;
+    line-height: 1.15 !important;
+  }
+
+  .markdown-preview-view.gost tr,
+  .markdown-preview-view.gost pre {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .markdown-preview-view.gost p {
+    orphans: 3;
+    widows: 3;
+  }
+}

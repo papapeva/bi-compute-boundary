@@ -1,3 +1,7 @@
+---
+cssclasses:
+  - gost
+---
 # Заключение
 
 # Список источников
@@ -17,5 +21,12 @@
 13. eBay Analytics Data Infrastructure. Apache Kylin & Cube Planner: производственные материалы по оптимизации предрасчитанных кубов.
 14. ClickBench: a Benchmark for Analytical DBMS. — URL: https://benchmark.clickhouse.com/.
 15. StarTree / Singdata. Материалы и методики критической оценки бенчмарков аналитических движков и чтения Apache Iceberg (конкурентность QPS, сквозная свежесть, сверка корректности).
+16. BigData Boutique. Does Apache Iceberg Actually Save You Money? Инженерный мета-обзор публичных кейсов внедрения Apache Iceberg (Shopify, Salesforce, Pinterest, Airbnb, Netflix и др.).
+17. Рейман Д. (AvitoTech). Как пересесть на Trino после Vertica; Trino в Авито спустя два года: от движка к аналитической экосистеме // SmartData / CedrusData Trino Meetup / Хабр.
+18. Лемана Тех (Наумов А. и др.). Витрины данных на Data Lakehouse: переезд с Greenplum на Apache Iceberg, Nessie, Trino и dbt // SmartData / Хабр.
+19. TRM Labs (Plaha A. et al.). From BigQuery to Lakehouse: How We Built a Petabyte-Scale Data Analytics Platform; Elevating Execution: Lessons From a 400 TB Migration on an Ambitious Timeline // TRM Labs Engineering Blog; Iceberg Summit 2025.
+20. Bhagavathula G. (Branch). Maximizing cost efficiency in data analytics with Trino and Iceberg // Trino Summit 2024.
+21. X5 Tech; Яндекс Go. Инженерные публикации о миграции и распределении аналитических витрин между корпоративными хранилищами (SAP BW, Greenplum), ClickHouse, MS SSAS и Lakehouse // Хабр.
+22. Data Sapience. Проверяем популярные движки вычислений на задаче BI-доступа с помощью теста ClickBench // Хабр. — Декабрь 2025 (вендорское тестирование).
 
 # Приложения
