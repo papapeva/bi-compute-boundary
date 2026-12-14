@@ -1,21 +1,31 @@
-Инструменты стенда
+Инструменты стенда (финальный выбор)
 
-Docker Engine / Docker Desktop: https://docs.docker.com/engine/install/
+Аппаратный контекст стенда:
+- CPU: AMD Ryzen 7 9700X (8 ядер / 16 потоков)
+- RAM: 32 ГБ DDR5 (до ~20–24 ГБ под WSL 2 / Docker)
+- Диск: 400 ГБ NVMe
 
-MinIO: https://docs.min.io/
+Среда запуска и изоляция:
+- Docker Desktop (WSL 2) + Docker Compose: https://docs.docker.com/engine/install/
+- Симметричные лимиты ресурсов для движков в контуре BI-замеров: по 4 CPU и 4 ГБ RAM на Trino и ClickHouse, чтобы 10–50 млн строк не помещались целиком в кеш и честно проявлялась деградация под конкурентностью (QPS).
 
-Apache Iceberg: https://iceberg.apache.org/docs/1.7.1/spark-getting-started/
+Уровень 1 — Lakehouse (расчёт на лету по ядру):
+- MinIO (S3-совместимое объектное хранилище): https://docs.min.io/
+- Iceberg REST Catalog (лёгкий каталог метаданных для связки Spark и Trino вместо тяжёлого Hive Metastore)
+- Apache Iceberg (табличный формат: ACID, time travel, MERGE/UPDATE/DELETE): https://iceberg.apache.org/docs/1.7.1/spark-getting-started/
+- Apache Spark (выделенный ETL-контур по профилю, не работает во время BI-замеров): первичная заливка 10–50 млн строк, эмуляция мутаций/аномалий (MERGE INTO, UPDATE, DELETE) и обслуживание таблиц (компакция rewrite_data_files, expire_snapshots): https://spark.apache.org/downloads.html
+- Trino (с коннектором Iceberg): SQL-движок исключительно для BI-чтения и замеров на лету: https://trino.io/docs/current/connector/iceberg.html
 
-Apache Spark: https://spark.apache.org/downloads.html
+Уровень 2 — колоночная витрина (расчёт на лету):
+- ClickHouse (MergeTree для append-only cargo_movements и ReplacingMergeTree для мутабельного shipment_state): https://clickhouse.com/docs/ru/get-started/setup/install
 
-Trino (Iceberg connector): https://trino.io/docs/current/connector/iceberg.html
+Уровень 3 — предрасчёт (OLAP / агрегатный слой):
+- ClickHouse MaterializedView + AggregatingMergeTree / Projections: реализация предрасчёта в том же контуре ClickHouse вместо отдельного тяжёлого MOLAP-движка (Apache Kylin исключён из базового стенда ради воспроизводимости на одной машине и чистых сопоставимых лимитов).
 
-ClickHouse: https://clickhouse.com/docs/ru/get-started/setup/install
+Генерация данных, нагрузка и сверка (Python):
+- Python 3.11+: генератор данных с фиксированным seed и распределением Парето/Зипфа (numpy, pyarrow, pandas), клиенты (trino, clickhouse-connect, boto3), асинхронный нагрузочный раннер (asyncio / Locust), сбор метрик (p50/p95/p99, QPS, docker stats, system.query_log / system.runtime.queries) и автоматическая сверка с эталоном (reconciliation).
 
-Apache Kylin (опционально): https://kylin.apache.org/docs/4.0.4/install/
-
-Apache Kafka (опционально): https://kafka.apache.org/quickstart/
-
-Apache Superset (опционально): https://superset.apache.org/admin-docs/installation/installation-methods/
-
-Python / k6 / Locust: устанавливаются через pip / пакетный менеджер ОС (генератор нагрузки пишешь сам на Python).
+Исключено из базового стенда (опционально):
+- Apache Kafka: не используется в основном прогоне, так как аномалии потока (late data, повторные батчи, мутации) детерминированнее эмулируются микро-батчами из Python; возможна только как отдельный доп. эксперимент по свежести данных (Kafka Engine).
+- Apache Superset: не используется в бенчмарках, чтобы кеш и веб-прослойка BI не искажали замеры; возможен только в финале для скриншотов в Главу 2.
+- Apache Kylin: заменён на ClickHouse MaterializedView + AggregatingMergeTree.

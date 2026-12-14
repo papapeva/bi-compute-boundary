@@ -1,0 +1,14 @@
+{
+  "scale": "smoke",
+  "seed": 42,
+  "base_date": "2026-11-01",
+  "num_days": 7,
+  "dim_pvz_rows": 500,
+  "shipment_state_rows": 20000,
+  "shipment_state_misrouted": 318,
+  "shipment_state_lost": 66,
+  "shipment_state_total_weight": 57089.83,
+  "cargo_movements_rows": 100000,
+  "cargo_movements_total_weight": 285037.28,
+  "cargo_movements_unique_shipments": 19870
+}

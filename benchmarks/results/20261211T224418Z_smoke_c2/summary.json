@@ -1,0 +1,50 @@
+[
+  {
+    "archetype": "C",
+    "level": "level1_trino",
+    "concurrency": 2,
+    "duration_target_sec": 3,
+    "wall_elapsed_sec": 3.09,
+    "total_queries": 69,
+    "ok_queries": 69,
+    "error_queries": 0,
+    "qps": 22.34,
+    "p50_ms": 87.92,
+    "p95_ms": 101.04,
+    "p99_ms": 106.93,
+    "avg_ms": 89.49,
+    "docker_stats_samples": 2
+  },
+  {
+    "archetype": "C",
+    "level": "level2_ch",
+    "concurrency": 2,
+    "duration_target_sec": 3,
+    "wall_elapsed_sec": 3.04,
+    "total_queries": 118,
+    "ok_queries": 118,
+    "error_queries": 0,
+    "qps": 38.77,
+    "p50_ms": 48.33,
+    "p95_ms": 52.72,
+    "p99_ms": 141.28,
+    "avg_ms": 51.39,
+    "docker_stats_samples": 2
+  },
+  {
+    "archetype": "C",
+    "level": "level3_ch_agg",
+    "concurrency": 2,
+    "duration_target_sec": 3,
+    "wall_elapsed_sec": 3.03,
+    "total_queries": 118,
+    "ok_queries": 118,
+    "error_queries": 0,
+    "qps": 38.93,
+    "p50_ms": 48.2,
+    "p95_ms": 52.53,
+    "p99_ms": 161.69,
+    "avg_ms": 51.33,
+    "docker_stats_samples": 2
+  }
+]

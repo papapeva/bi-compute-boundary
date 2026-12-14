@@ -1,0 +1,7 @@
+ts,archetype,level,container,cpu_pct,mem_raw
+2026-12-11T22:52:13.727535+00:00,C,level1_trino,bench-trino,394.75,2.133GiB / 4GiB
+2026-12-11T22:52:13.727535+00:00,C,level1_trino,bench-clickhouse,5.41,330.6MiB / 4GiB
+2026-12-11T22:52:18.192048+00:00,C,level2_ch,bench-trino,4.8,2.903GiB / 4GiB
+2026-12-11T22:52:18.192048+00:00,C,level2_ch,bench-clickhouse,86.3,361.4MiB / 4GiB
+2026-12-11T22:52:23.260022+00:00,C,level3_ch_agg,bench-trino,4.87,2.904GiB / 4GiB
+2026-12-11T22:52:23.260022+00:00,C,level3_ch_agg,bench-clickhouse,82.78,435MiB / 4GiB

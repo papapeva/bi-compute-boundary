@@ -1,0 +1,14 @@
+[project]
+name = "bi-compute-boundary"
+version = "0.1.0"
+description = "Experimental testbed and benchmarks for BI compute boundary thesis"
+requires-python = ">=3.11"
+dependencies = [
+    "boto3>=1.35.0",
+    "clickhouse-connect>=0.8.0",
+    "locust>=2.32.0",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "pyarrow>=18.0.0",
+    "trino>=0.330.0",
+]
