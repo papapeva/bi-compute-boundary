@@ -1,14 +1,14 @@
-"""Stream anomaly emulator (late data, duplicate batches, mutations) and Iceberg maintenance."""
+"""Stream anomaly emulator (late data, duplicate batches, CDC mutations with tombstones) and Iceberg maintenance."""
 
 from __future__ import annotations
 
 import argparse
 import subprocess
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
+from datetime import datetime, timezone
 
 import clickhouse_connect
 import numpy as np
+import pyarrow as pa
 import pyarrow.parquet as pq
 
 from benchmarks.config import BENCHMARKS_DIR, CLICKHOUSE_CONFIG, DEFAULT_SEED, ROOT_DIR, SCALE_PRESETS
@@ -45,7 +45,6 @@ def apply_late_data(scale: str, rows: int, seed: int) -> None:
     preset = SCALE_PRESETS[scale]
     rng = np.random.default_rng(seed + 101)
     pvz_probs = _zipf_weights(preset.num_pvz)
-    # Late events belong to day 0 (oldest partition)
     base_ts = datetime(2026, 11, 1, 0, 0, 0, tzinfo=timezone.utc)
     late_tbl = generate_movements_batch(
         rng=rng,
@@ -55,9 +54,6 @@ def apply_late_data(scale: str, rows: int, seed: int) -> None:
         pvz_probs=pvz_probs,
         base_ts=base_ts,
     )
-    # Force all event_date to day 0 to simulate delayed scanner upload
-    import pyarrow as pa
-
     day0 = pa.array([base_ts.date()] * rows, type=pa.date32())
     late_tbl = late_tbl.set_column(late_tbl.schema.get_field_index("event_date"), "event_date", day0)
 
@@ -76,6 +72,9 @@ def apply_late_data(scale: str, rows: int, seed: int) -> None:
 def apply_duplicate_batch(scale: str, rows: int) -> None:
     src_file = BENCHMARKS_DIR / ".staging" / scale / "cargo_movements" / "part-0000.parquet"
     tbl = pq.read_table(src_file).slice(0, rows)
+    # Reverse row order to simulate re-batched retry with altered physical block hash (defeating CH block window)
+    rev_idx = pa.array(np.arange(tbl.num_rows - 1, -1, -1, dtype=np.int64))
+    tbl = tbl.take(rev_idx)
 
     out_dir = BENCHMARKS_DIR / ".staging" / "anomalies"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -84,7 +83,7 @@ def apply_duplicate_batch(scale: str, rows: int) -> None:
 
     ch_client = clickhouse_connect.get_client(**CLICKHOUSE_CONFIG)
     ch_client.insert_arrow("bench.cargo_movements", _to_clickhouse_arrow(tbl))
-    print(f"Inserted {tbl.num_rows} duplicate rows into ClickHouse (raw/MV will reflect duplicates).")
+    print(f"Inserted {tbl.num_rows} re-batched duplicate rows into ClickHouse (raw/MV will reflect duplicates).")
 
     _run_spark_anomaly(
         "duplicate_batch",
@@ -92,33 +91,45 @@ def apply_duplicate_batch(scale: str, rows: int) -> None:
     )
 
 
-def apply_mutations(max_shipment_id: int) -> None:
+def apply_mutations(max_shipment_id: int, freeze_merges: bool = True) -> None:
+    """Apply CDC updates (ver=t+10s, is_deleted=0) and tombstone deletes (ver=t+20s, is_deleted=1)."""
     ch_client = clickhouse_connect.get_client(**CLICKHOUSE_CONFIG)
-    # Insert newer versions for ReplacingMergeTree(updated_at)
-    ch_client.command(f"""
-        INSERT INTO bench.shipment_state
-        SELECT
-            shipment_id,
-            sc_id,
-            pvz_id,
-            flow_type,
-            'returned' AS current_status,
-            1 AS is_misrouted,
-            is_lost,
-            total_weight_kg,
-            created_at,
-            now64(3, 'UTC') AS updated_at,
-            batch_id + 1 AS batch_id
-        FROM bench.shipment_state FINAL
-        WHERE shipment_id <= {max_shipment_id} AND shipment_id % 5 = 0
-    """)
-    # Lightweight delete in ClickHouse
-    ch_client.command(f"""
-        DELETE FROM bench.shipment_state
-        WHERE shipment_id <= {max_shipment_id} AND shipment_id % 17 = 0
-        SETTINGS mutations_sync = 1
-    """)
-    print(f"Applied ReplacingMergeTree UPDATE + DELETE mutations in ClickHouse (id <= {max_shipment_id}).")
+    for tbl in ("bench.shipment_state", "bench.shipment_state_samekey"):
+        if freeze_merges:
+            ch_client.command(f"SYSTEM STOP MERGES {tbl}")
+        # Wave 1: retrospective UPDATE (shipment_id % 5 == 0)
+        ch_client.command(f"""
+            INSERT INTO {tbl}
+            SELECT
+                shipment_id, sc_id, pvz_id, flow_type,
+                'returned' AS current_status,
+                1 AS is_misrouted,
+                is_lost,
+                0 AS is_deleted,
+                total_weight_kg,
+                created_at,
+                toDateTime64('2026-12-15 12:00:00', 3, 'UTC') AS updated_at,
+                batch_id + 1 AS batch_id
+            FROM {tbl} FINAL
+            WHERE shipment_id <= {max_shipment_id} AND shipment_id % 5 = 0 AND is_deleted = 0
+        """)
+        # Wave 2: retrospective DELETE encoded as CDC tombstone (shipment_id % 17 == 0, strictly newer version)
+        ch_client.command(f"""
+            INSERT INTO {tbl}
+            SELECT
+                shipment_id, sc_id, pvz_id, flow_type,
+                current_status,
+                is_misrouted,
+                is_lost,
+                1 AS is_deleted,
+                total_weight_kg,
+                created_at,
+                toDateTime64('2026-12-15 12:00:10', 3, 'UTC') AS updated_at,
+                batch_id + 2 AS batch_id
+            FROM {tbl} FINAL
+            WHERE shipment_id <= {max_shipment_id} AND shipment_id % 17 = 0
+        """)
+    print(f"Applied CDC UPDATE + tombstone DELETE batches in ClickHouse (id <= {max_shipment_id}, freeze_merges={freeze_merges}).")
 
     _run_spark_anomaly("mutations", ["--max-shipment-id", str(max_shipment_id)])
 
@@ -129,6 +140,7 @@ def main() -> None:
     parser.add_argument("--scale", choices=list(SCALE_PRESETS), default="smoke")
     parser.add_argument("--rows", type=int, default=2000)
     parser.add_argument("--max-shipment-id", type=int, default=500)
+    parser.add_argument("--no-freeze-merges", action="store_true")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = parser.parse_args()
 
@@ -137,7 +149,7 @@ def main() -> None:
     elif args.action == "duplicate_batch":
         apply_duplicate_batch(args.scale, args.rows)
     elif args.action == "mutations":
-        apply_mutations(args.max_shipment_id)
+        apply_mutations(args.max_shipment_id, freeze_merges=not args.no_freeze_merges)
     elif args.action == "compact":
         _run_spark_anomaly("compact")
 

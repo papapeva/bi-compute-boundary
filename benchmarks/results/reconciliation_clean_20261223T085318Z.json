@@ -1,0 +1,106 @@
+{
+  "timestamp_utc": "2026-12-23T08:53:18.261033+00:00",
+  "with_anomalies": false,
+  "independent_oracle_summary": {
+    "cargo_movements_rows": 15000000,
+    "cargo_movements_unique_shipments": 1998886,
+    "cargo_movements_total_weight": 42654936.87,
+    "shipment_state_rows": 2000000,
+    "shipment_state_misrouted": 29919,
+    "shipment_state_lost": 6063,
+    "shipment_state_total_weight": 5689098.8
+  },
+  "cargo_movements": {
+    "level1_iceberg": {
+      "rows": 15000000,
+      "distinct_event_id": 15000000,
+      "unique_shipments": 1998886,
+      "total_weight": 42654936.87,
+      "row_delta_vs_oracle": 0,
+      "max_sc_row_abs_delta": 0,
+      "max_sc_weight_abs_delta": 0.0
+    },
+    "level2_ch_direct": {
+      "rows": 15000000,
+      "distinct_event_id": 15000000,
+      "unique_shipments": 1998886,
+      "total_weight": 42654936.87,
+      "row_delta_vs_oracle": 0,
+      "max_sc_row_abs_delta": 0,
+      "max_sc_weight_abs_delta": 0.0
+    },
+    "level3a_ch_mv": {
+      "rows": 15000000,
+      "unique_shipments_approx": 1991935,
+      "unique_rel_err_vs_oracle": 0.00348,
+      "total_weight": 42654936.87,
+      "row_delta_vs_oracle": 0,
+      "max_sc_row_abs_delta": 0,
+      "max_sc_weight_abs_delta": 0.0
+    },
+    "level3b_ch_agg": {
+      "rows": 15000000,
+      "unique_shipments_approx": 1991935,
+      "unique_rel_err_vs_oracle": 0.00348,
+      "total_weight": 42654936.87,
+      "row_delta_vs_oracle": 0,
+      "max_sc_row_abs_delta": 0,
+      "max_sc_weight_abs_delta": 0.0,
+      "per_sc_uniq_rel_err_max": 0.00491,
+      "per_sc_p95_rel_err_max": 0.06816
+    }
+  },
+  "shipment_state": {
+    "level1_iceberg": {
+      "rows": 2000000,
+      "distinct_keys": 2000000,
+      "misrouted": 29919,
+      "lost": 6063,
+      "total_weight": 5689098.8,
+      "row_delta_vs_oracle": 0,
+      "max_sc_row_abs_delta": 0,
+      "max_sc_weight_abs_delta": 0.0,
+      "max_sc_misrouted_abs_delta": 0
+    },
+    "level2a_nofinal": {
+      "physical_rows_with_tombstones": 2000000,
+      "rows_is_deleted_0": 2000000,
+      "distinct_keys": 2000000,
+      "misrouted": 29919,
+      "lost": 6063,
+      "total_weight": 5689098.8,
+      "row_delta_vs_oracle": 0,
+      "misrouted_delta_vs_oracle": 0
+    },
+    "level2a_final": {
+      "rows": 2000000,
+      "distinct_keys": 2000000,
+      "misrouted": 29919,
+      "lost": 6063,
+      "total_weight": 5689098.8,
+      "row_delta_vs_oracle": 0,
+      "max_sc_row_abs_delta": 0,
+      "max_sc_weight_abs_delta": 0.0,
+      "max_sc_misrouted_abs_delta": 0
+    },
+    "level2a_samekey_final": {
+      "rows": 2000000,
+      "distinct_keys": 2000000,
+      "misrouted": 29919,
+      "lost": 6063,
+      "total_weight": 5689098.8,
+      "row_delta_vs_oracle": 0
+    },
+    "level2b_replace_partition": {
+      "rows": 2000000,
+      "distinct_keys": 2000000,
+      "misrouted": 29919,
+      "lost": 6063,
+      "total_weight": 5689098.8,
+      "row_delta_vs_oracle": 0,
+      "max_sc_row_abs_delta": 0,
+      "max_sc_weight_abs_delta": 0.0,
+      "max_sc_misrouted_abs_delta": 0
+    }
+  }
+}

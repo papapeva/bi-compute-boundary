@@ -1,0 +1,75 @@
+{
+  "timestamp_utc": "2026-12-21T20:55:57.519924+00:00",
+  "cargo_movements": {
+    "level1_iceberg": {
+      "rows": 15000000,
+      "unique_shipments": 1998886,
+      "total_weight": 42654936.87
+    },
+    "level2_clickhouse": {
+      "rows": 15000000,
+      "unique_shipments": 1998886,
+      "total_weight": 42654936.87
+    },
+    "level3a_ch_mv": {
+      "rows": 15000000,
+      "unique_shipments_hll": 1991935,
+      "unique_rel_err": 0.00348,
+      "total_weight": 42654936.87,
+      "row_delta_vs_l1": 0
+    },
+    "level3b_ch_agg": {
+      "rows": 15000000,
+      "unique_shipments_hll": 1991935,
+      "unique_rel_err": 0.00348,
+      "total_weight": 42654936.87,
+      "row_delta_vs_l1": 0
+    },
+    "all_levels_match": true
+  },
+  "shipment_state": {
+    "level1_iceberg": {
+      "rows": 2000000,
+      "misrouted": 29919,
+      "lost": 6063,
+      "total_weight": 5689098.8
+    },
+    "level2a_clickhouse_nofinal": {
+      "rows": 2000000,
+      "misrouted": 29919,
+      "lost": 6063,
+      "total_weight": 5689098.8,
+      "row_delta_vs_l1": 0
+    },
+    "level2a_clickhouse_final": {
+      "rows": 2000000,
+      "misrouted": 29919,
+      "lost": 6063,
+      "total_weight": 5689098.8,
+      "row_delta_vs_l1": 0
+    },
+    "level2b_clickhouse": {
+      "rows": 2000000,
+      "misrouted": 29919,
+      "lost": 6063,
+      "total_weight": 5689098.8,
+      "row_delta_vs_l1": 0
+    },
+    "levels_match": true
+  },
+  "ground_truth": {
+    "scale": "full",
+    "seed": 42,
+    "base_date": "2026-11-01",
+    "num_days": 30,
+    "dim_pvz_rows": 10000,
+    "shipment_state_rows": 2000000,
+    "shipment_state_misrouted": 29919,
+    "shipment_state_lost": 6063,
+    "shipment_state_total_weight": 5689098.8,
+    "cargo_movements_rows": 15000000,
+    "cargo_movements_total_weight": 42654936.87,
+    "cargo_movements_unique_shipments": null
+  },
+  "matches_ground_truth": true
+}

@@ -6,7 +6,7 @@ import argparse
 import json
 import shutil
 import subprocess
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 import clickhouse_connect
@@ -106,7 +106,6 @@ def generate_movements_batch(
     event_ids = np.arange(start_event_id, start_event_id + batch_len, dtype=np.int64)
     shipment_ids = rng.integers(1, preset.num_shipments + 1, size=batch_len, dtype=np.int64)
 
-    # Skewed day distribution (peak return/promo days)
     day_weights = np.ones(preset.num_days, dtype=np.float64)
     if preset.num_days >= 3:
         day_weights[-2:] = 1.8
@@ -152,7 +151,7 @@ def generate_movements_batch(
     )
 
 
-def _to_clickhouse_arrow(table: pa.Table, bool_cols: tuple[str, ...] = ()) -> pa.Table:
+def _to_clickhouse_arrow(table: pa.Table, bool_cols: tuple[str, ...] = (), add_is_deleted: bool = False) -> pa.Table:
     """Cast Arrow types to match ClickHouse schema cleanly (bool -> uint8, tz-naive/UTC ms)."""
     arrays = []
     fields = []
@@ -167,6 +166,10 @@ def _to_clickhouse_arrow(table: pa.Table, bool_cols: tuple[str, ...] = ()) -> pa
         else:
             fields.append(table.schema.field(name))
         arrays.append(col)
+        if add_is_deleted and name == "is_lost" and "is_deleted" not in table.column_names:
+            z = pa.array(np.zeros(table.num_rows, dtype=np.uint8()), type=pa.uint8())
+            fields.append(pa.field("is_deleted", pa.uint8()))
+            arrays.append(z)
     return pa.Table.from_arrays(arrays, schema=pa.schema(fields))
 
 
@@ -204,60 +207,80 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate deterministic dataset and load into ClickHouse + Iceberg.")
     parser.add_argument("--scale", choices=list(SCALE_PRESETS), default="smoke")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument("--reuse-staging", action="store_true", help="Reuse existing Parquet files in .staging/<scale>")
     parser.add_argument("--skip-iceberg", action="store_true")
     parser.add_argument("--skip-clickhouse", action="store_true")
     args = parser.parse_args()
 
     preset = SCALE_PRESETS[args.scale]
-    rng = np.random.default_rng(args.seed)
-    pvz_probs = _zipf_weights(preset.num_pvz, alpha=1.15)
     base_ts = datetime(2026, 11, 1, 0, 0, 0, tzinfo=timezone.utc)
-
     staging_dir = BENCHMARKS_DIR / ".staging" / preset.name
-    if staging_dir.exists():
-        shutil.rmtree(staging_dir)
-    for sub in ("dim_pvz", "shipment_state", "cargo_movements"):
-        (staging_dir / sub).mkdir(parents=True, exist_ok=True)
+
+    can_reuse = (
+        args.reuse_staging
+        and (staging_dir / "dim_pvz" / "part-000.parquet").exists()
+        and (staging_dir / "shipment_state" / "part-000.parquet").exists()
+        and any((staging_dir / "cargo_movements").glob("part-*.parquet"))
+    )
+
+    if not can_reuse:
+        rng = np.random.default_rng(args.seed)
+        pvz_probs = _zipf_weights(preset.num_pvz, alpha=1.15)
+        if staging_dir.exists():
+            shutil.rmtree(staging_dir)
+        for sub in ("dim_pvz", "shipment_state", "cargo_movements"):
+            (staging_dir / sub).mkdir(parents=True, exist_ok=True)
+
+        dim_pvz = generate_dim_pvz(rng, preset.num_pvz)
+        pq.write_table(dim_pvz, staging_dir / "dim_pvz" / "part-000.parquet")
+
+        state_tbl = generate_shipment_state(rng, preset, pvz_probs, base_ts)
+        pq.write_table(state_tbl, staging_dir / "shipment_state" / "part-000.parquet")
+
+        batch_idx = 0
+        for start_id in range(1, preset.num_movements + 1, preset.batch_size):
+            b_len = min(preset.batch_size, preset.num_movements - start_id + 1)
+            mov_tbl = generate_movements_batch(rng, start_id, b_len, preset, pvz_probs, base_ts)
+            pq.write_table(mov_tbl, staging_dir / "cargo_movements" / f"part-{batch_idx:04d}.parquet")
+            batch_idx += 1
+        print(f"Generated staging Parquet files in {staging_dir}")
+    else:
+        print(f"Reusing staged Parquet files from {staging_dir}")
+
+    dim_pvz = pq.read_table(staging_dir / "dim_pvz" / "part-000.parquet")
+    state_tbl = pq.read_table(staging_dir / "shipment_state" / "part-000.parquet")
+    mov_files = sorted((staging_dir / "cargo_movements").glob("part-*.parquet"))
 
     ch_client = None if args.skip_clickhouse else clickhouse_connect.get_client(**CLICKHOUSE_CONFIG)
 
-    # 1. dim_pvz
-    dim_pvz = generate_dim_pvz(rng, preset.num_pvz)
-    pq.write_table(dim_pvz, staging_dir / "dim_pvz" / "part-000.parquet")
     if ch_client:
         ch_client.insert_arrow("bench.dim_pvz", _to_clickhouse_arrow(dim_pvz, bool_cols=("is_active",)))
-    print(f"Generated dim_pvz: {dim_pvz.num_rows} rows")
+        ch_state = _to_clickhouse_arrow(state_tbl, bool_cols=("is_misrouted", "is_lost"), add_is_deleted=True)
+        chunk_sz = 500_000
+        for offset in range(0, ch_state.num_rows, chunk_sz):
+            sl = ch_state.slice(offset, min(chunk_sz, ch_state.num_rows - offset))
+            ch_client.insert_arrow("bench.shipment_state", sl)
+            ch_client.insert_arrow("bench.shipment_state_samekey", sl)
+            ch_client.insert_arrow("bench.shipment_state_2b", sl)
+        ch_client.command("OPTIMIZE TABLE bench.shipment_state FINAL")
+        ch_client.command("OPTIMIZE TABLE bench.shipment_state_samekey FINAL")
+        ch_client.command("OPTIMIZE TABLE bench.shipment_state_2b FINAL")
+        print(f"Loaded dim_pvz ({dim_pvz.num_rows}) and shipment_state tables ({state_tbl.num_rows}) into ClickHouse.")
 
-    # 2. shipment_state (written in chunks if large)
-    state_tbl = generate_shipment_state(rng, preset, pvz_probs, base_ts)
-    pq.write_table(state_tbl, staging_dir / "shipment_state" / "part-000.parquet")
-    if ch_client:
-        ch_client.insert_arrow(
-            "bench.shipment_state",
-            _to_clickhouse_arrow(state_tbl, bool_cols=("is_misrouted", "is_lost")),
-        )
-    gt_misrouted = int(np.sum(state_tbl["is_misrouted"].to_numpy()))
-    gt_lost = int(np.sum(state_tbl["is_lost"].to_numpy()))
-    gt_state_weight = float(np.sum(state_tbl["total_weight_kg"].to_numpy()))
-    print(f"Generated shipment_state: {state_tbl.num_rows} rows")
-
-    # 3. cargo_movements in batches
     total_mov_rows = 0
     total_mov_weight = 0.0
-    unique_shipments_seen: set[int] = set()
-    batch_idx = 0
-    for start_id in range(1, preset.num_movements + 1, preset.batch_size):
-        b_len = min(preset.batch_size, preset.num_movements - start_id + 1)
-        mov_tbl = generate_movements_batch(rng, start_id, b_len, preset, pvz_probs, base_ts)
-        pq.write_table(mov_tbl, staging_dir / "cargo_movements" / f"part-{batch_idx:04d}.parquet")
+    for mf in mov_files:
+        mt = pq.read_table(mf)
+        total_mov_rows += mt.num_rows
+        total_mov_weight += float(np.sum(mt["weight_kg"].to_numpy()))
         if ch_client:
-            ch_client.insert_arrow("bench.cargo_movements", _to_clickhouse_arrow(mov_tbl))
-        total_mov_rows += mov_tbl.num_rows
-        total_mov_weight += float(np.sum(mov_tbl["weight_kg"].to_numpy()))
-        if preset.name == "smoke":
-            unique_shipments_seen.update(mov_tbl["shipment_id"].to_pylist())
-        batch_idx += 1
-    print(f"Generated cargo_movements: {total_mov_rows} rows in {batch_idx} batches")
+            ch_client.insert_arrow("bench.cargo_movements", _to_clickhouse_arrow(mt))
+    if ch_client:
+        ch_client.command("OPTIMIZE TABLE bench.agg_daily_sc_zone FINAL")
+        ch_client.command("TRUNCATE TABLE bench.agg_daily_sc_zone_3b")
+        ch_client.command("INSERT INTO bench.agg_daily_sc_zone_3b SELECT * FROM bench.agg_daily_sc_zone")
+        ch_client.command("OPTIMIZE TABLE bench.agg_daily_sc_zone_3b FINAL")
+        print(f"Loaded cargo_movements ({total_mov_rows}) and optimized agg tables in ClickHouse.")
 
     gt_path = BENCHMARKS_DIR / f"ground_truth_{preset.name}.json"
     gt_data = {
@@ -267,19 +290,17 @@ def main() -> None:
         "num_days": preset.num_days,
         "dim_pvz_rows": dim_pvz.num_rows,
         "shipment_state_rows": state_tbl.num_rows,
-        "shipment_state_misrouted": gt_misrouted,
-        "shipment_state_lost": gt_lost,
-        "shipment_state_total_weight": round(gt_state_weight, 2),
+        "shipment_state_misrouted": int(np.sum(state_tbl["is_misrouted"].to_numpy())),
+        "shipment_state_lost": int(np.sum(state_tbl["is_lost"].to_numpy())),
+        "shipment_state_total_weight": round(float(np.sum(state_tbl["total_weight_kg"].to_numpy())), 2),
         "cargo_movements_rows": total_mov_rows,
         "cargo_movements_total_weight": round(total_mov_weight, 2),
-        "cargo_movements_unique_shipments": len(unique_shipments_seen) if unique_shipments_seen else None,
     }
     gt_path.write_text(json.dumps(gt_data, indent=2), encoding="utf-8")
-    print(f"Saved ground truth to {gt_path}")
 
     if not args.skip_iceberg:
         _load_iceberg_via_spark(staging_dir, mode="overwrite")
-        print("Iceberg load complete and Spark stopped.")
+        print("Iceberg sorted load complete and Spark stopped.")
 
 
 if __name__ == "__main__":

@@ -20,12 +20,25 @@ def main() -> None:
     spark = SparkSession.builder.appName(f"bench-iceberg-{args.action}").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
 
-    if args.action in ("late_data", "duplicate_batch"):
+    if args.action == "late_data":
         if not args.staging_file:
-            raise ValueError("--staging-file is required for late_data / duplicate_batch")
+            raise ValueError("--staging-file is required for late_data")
         df = spark.read.parquet(args.staging_file)
         df.writeTo("iceberg.bench.cargo_movements").append()
-        print(f"Appended {args.action} rows from {args.staging_file} to iceberg.bench.cargo_movements")
+        print(f"Appended late_data rows from {args.staging_file} to iceberg.bench.cargo_movements")
+
+    elif args.action == "duplicate_batch":
+        if not args.staging_file:
+            raise ValueError("--staging-file is required for duplicate_batch")
+        df = spark.read.parquet(args.staging_file)
+        df.createOrReplaceTempView("dup_batch_src")
+        spark.sql("""
+            MERGE INTO iceberg.bench.cargo_movements AS t
+            USING dup_batch_src AS s
+            ON t.event_id = s.event_id AND t.event_date = s.event_date
+            WHEN NOT MATCHED THEN INSERT *
+        """)
+        print(f"Idempotently merged duplicate_batch from {args.staging_file} into iceberg.bench.cargo_movements")
 
     elif args.action == "mutations":
         limit_id = args.max_shipment_id

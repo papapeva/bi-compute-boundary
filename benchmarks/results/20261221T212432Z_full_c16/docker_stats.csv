@@ -1,0 +1,25 @@
+ts,archetype,level,container,cpu_pct,mem_raw
+2026-12-21T21:24:34.150655+00:00,D,level1_trino,bench-trino,404.58,3.604GiB / 4GiB
+2026-12-21T21:24:34.150655+00:00,D,level1_trino,bench-clickhouse,5.56,1.763GiB / 4GiB
+2026-12-21T21:24:38.216451+00:00,D,level1_trino,bench-trino,395.93,3.609GiB / 4GiB
+2026-12-21T21:24:38.216451+00:00,D,level1_trino,bench-clickhouse,12.35,1.761GiB / 4GiB
+2026-12-21T21:24:42.288652+00:00,D,level1_trino,bench-trino,394.78,3.611GiB / 4GiB
+2026-12-21T21:24:42.288652+00:00,D,level1_trino,bench-clickhouse,5.53,1.739GiB / 4GiB
+2026-12-21T21:24:46.334501+00:00,D,level1_trino,bench-trino,405.99,3.644GiB / 4GiB
+2026-12-21T21:24:46.334501+00:00,D,level1_trino,bench-clickhouse,6.88,1.746GiB / 4GiB
+2026-12-21T21:24:50.372361+00:00,D,level2_ch,bench-trino,11.39,3.641GiB / 4GiB
+2026-12-21T21:24:50.372361+00:00,D,level2_ch,bench-clickhouse,400.92,2.228GiB / 4GiB
+2026-12-21T21:24:54.424025+00:00,D,level2_ch,bench-trino,6.61,3.641GiB / 4GiB
+2026-12-21T21:24:54.424025+00:00,D,level2_ch,bench-clickhouse,396.45,2.257GiB / 4GiB
+2026-12-21T21:24:58.496832+00:00,D,level2_ch,bench-trino,4.31,3.641GiB / 4GiB
+2026-12-21T21:24:58.496832+00:00,D,level2_ch,bench-clickhouse,390.45,2.266GiB / 4GiB
+2026-12-21T21:25:02.541951+00:00,D,level2_ch,bench-trino,4.16,3.641GiB / 4GiB
+2026-12-21T21:25:02.541951+00:00,D,level2_ch,bench-clickhouse,394.07,2.304GiB / 4GiB
+2026-12-21T21:25:12.674717+00:00,D,level2b_ch,bench-trino,7.73,3.641GiB / 4GiB
+2026-12-21T21:25:12.674717+00:00,D,level2b_ch,bench-clickhouse,399.9,1.937GiB / 4GiB
+2026-12-21T21:25:16.729542+00:00,D,level2b_ch,bench-trino,4.25,3.641GiB / 4GiB
+2026-12-21T21:25:16.729542+00:00,D,level2b_ch,bench-clickhouse,398.48,2.096GiB / 4GiB
+2026-12-21T21:25:20.769854+00:00,D,level2b_ch,bench-trino,3.95,3.639GiB / 4GiB
+2026-12-21T21:25:20.769854+00:00,D,level2b_ch,bench-clickhouse,405.99,2.373GiB / 4GiB
+2026-12-21T21:25:23.811019+00:00,D,level2b_ch,bench-trino,4.43,3.641GiB / 4GiB
+2026-12-21T21:25:23.811019+00:00,D,level2b_ch,bench-clickhouse,399.37,2.037GiB / 4GiB

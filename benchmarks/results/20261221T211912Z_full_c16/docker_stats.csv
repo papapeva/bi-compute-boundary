@@ -1,0 +1,27 @@
+ts,archetype,level,container,cpu_pct,mem_raw
+2026-12-21T21:19:14.616442+00:00,C3,level1_trino,bench-trino,393.2,3.876GiB / 4GiB
+2026-12-21T21:19:14.616442+00:00,C3,level1_trino,bench-clickhouse,5.84,1.319GiB / 4GiB
+2026-12-21T21:19:17.675860+00:00,C3,level1_trino,bench-trino,393.73,3.88GiB / 4GiB
+2026-12-21T21:19:17.675860+00:00,C3,level1_trino,bench-clickhouse,35.18,1.285GiB / 4GiB
+2026-12-21T21:19:21.720676+00:00,C3,level1_trino,bench-trino,394.29,3.882GiB / 4GiB
+2026-12-21T21:19:21.720676+00:00,C3,level1_trino,bench-clickhouse,37.61,1.282GiB / 4GiB
+2026-12-21T21:19:25.789920+00:00,C3,level1_trino,bench-trino,389.07,3.884GiB / 4GiB
+2026-12-21T21:19:25.789920+00:00,C3,level1_trino,bench-clickhouse,7.63,1.285GiB / 4GiB
+2026-12-21T21:19:29.134957+00:00,C3,level1_trino,bench-trino,34.82,3.887GiB / 4GiB
+2026-12-21T21:19:29.134957+00:00,C3,level1_trino,bench-clickhouse,4.11,1.274GiB / 4GiB
+2026-12-21T21:19:31.126790+00:00,C3,level2_ch,bench-trino,5.75,3.886GiB / 4GiB
+2026-12-21T21:19:31.126790+00:00,C3,level2_ch,bench-clickhouse,392.86,1.393GiB / 4GiB
+2026-12-21T21:19:35.186897+00:00,C3,level2_ch,bench-trino,5.11,3.885GiB / 4GiB
+2026-12-21T21:19:35.186897+00:00,C3,level2_ch,bench-clickhouse,394.34,1.456GiB / 4GiB
+2026-12-21T21:19:39.107971+00:00,C3,level2_ch,bench-trino,3.47,3.884GiB / 4GiB
+2026-12-21T21:19:39.107971+00:00,C3,level2_ch,bench-clickhouse,392.11,1.413GiB / 4GiB
+2026-12-21T21:19:43.173316+00:00,C3,level2_ch,bench-trino,3.51,3.884GiB / 4GiB
+2026-12-21T21:19:43.173316+00:00,C3,level2_ch,bench-clickhouse,403.1,1.445GiB / 4GiB
+2026-12-21T21:19:47.988855+00:00,C3,level3_ch_agg,bench-trino,3.71,3.884GiB / 4GiB
+2026-12-21T21:19:47.988855+00:00,C3,level3_ch_agg,bench-clickhouse,169.75,1.43GiB / 4GiB
+2026-12-21T21:19:52.033835+00:00,C3,level3_ch_agg,bench-trino,3.71,3.884GiB / 4GiB
+2026-12-21T21:19:52.033835+00:00,C3,level3_ch_agg,bench-clickhouse,182.38,1.513GiB / 4GiB
+2026-12-21T21:19:56.087824+00:00,C3,level3_ch_agg,bench-trino,3.64,3.884GiB / 4GiB
+2026-12-21T21:19:56.087824+00:00,C3,level3_ch_agg,bench-clickhouse,309.13,1.391GiB / 4GiB
+2026-12-21T21:20:00.119280+00:00,C3,level3_ch_agg,bench-trino,6.65,3.884GiB / 4GiB
+2026-12-21T21:20:00.119280+00:00,C3,level3_ch_agg,bench-clickhouse,309.14,1.664GiB / 4GiB

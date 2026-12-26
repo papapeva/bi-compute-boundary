@@ -104,14 +104,10 @@
 }
 
 /* Подписи таблиц (жирный абзац перед таблицей) — без красной строки, по левому краю */
-.markdown-preview-view.gost p:has(> strong:first-child):has(+ table),
-.markdown-preview-view.gost div:has(> p > strong:first-child) + div:has(> table) {
-  margin-top: 0;
-}
-
+.markdown-preview-view.gost p:has(+ table),
 .markdown-preview-view.gost .el-p:has(+ .el-table) p {
-  text-indent: 0;
-  text-align: left;
+  text-indent: 0 !important;
+  text-align: left !important;
   margin-top: 12pt;
   margin-bottom: 4pt;
 }
@@ -143,14 +139,16 @@
   margin: 0;
 }
 
-/* Таблицы по ГОСТу: 12pt, интервал 1.15, чёткая чёрная сетка */
+/* Таблицы по ГОСТу: фиксированная ширина строго в пределах полосы набора, чёткая чёрная сетка */
 .markdown-preview-view.gost table {
-  width: 100%;
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
   border-collapse: collapse;
   margin-top: 4pt;
   margin-bottom: 14pt;
   font-family: "Times New Roman", serif;
-  font-size: 12pt;
+  font-size: 9.5pt;
   line-height: 1.15;
   color: #000000;
 }
@@ -158,10 +156,13 @@
 .markdown-preview-view.gost th,
 .markdown-preview-view.gost td {
   border: 1px solid #000000 !important;
-  padding: 4pt 6pt;
+  padding: 3pt 4pt;
   text-align: left;
   vertical-align: top;
   text-indent: 0;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+  hyphens: auto;
   color: #000000;
   background-color: #ffffff !important;
 }
@@ -169,6 +170,35 @@
 .markdown-preview-view.gost th {
   font-weight: 700;
   text-align: center;
+}
+
+/* Широкие таблицы (6+ и 8+ столбцов): уменьшаем кегль и отступы (ГОСТ 7.32-2017 п. 6.7.6) */
+.markdown-preview-view.gost table:has(tr > th:nth-child(6)) {
+  font-size: 8.5pt !important;
+}
+
+.markdown-preview-view.gost table:has(tr > th:nth-child(6)) th,
+.markdown-preview-view.gost table:has(tr > th:nth-child(6)) td {
+  padding: 2.5pt 3pt !important;
+}
+
+.markdown-preview-view.gost table:has(tr > th:nth-child(8)) {
+  font-size: 7.5pt !important;
+}
+
+.markdown-preview-view.gost table:has(tr > th:nth-child(8)) th,
+.markdown-preview-view.gost table:has(tr > th:nth-child(8)) td {
+  padding: 2pt 2.5pt !important;
+}
+
+.markdown-preview-view.gost table code {
+  font-size: 0.9em !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+.markdown-preview-view.gost table mjx-container {
+  font-size: 0.95em !important;
 }
 
 /* Код и ASCII-схемы */
@@ -206,10 +236,39 @@
   text-decoration: none;
 }
 
-/* Формулы */
+/* Формулы: строго по центру полосы, без красной строки и без вылета за правое поле листа А4 */
+.markdown-preview-view.gost .math-block,
 .markdown-preview-view.gost mjx-container[display="true"] {
+  display: block !important;
+  max-width: 100% !important;
+  overflow-x: auto;
+  overflow-y: hidden;
   margin: 8pt 0 !important;
+  text-indent: 0 !important;
+  text-align: center !important;
+}
+
+/* Диаграммы Mermaid и подписи к рисункам по ГОСТу */
+.markdown-preview-view.gost .mermaid {
+  text-align: center;
   text-indent: 0;
+  margin: 10pt 0 4pt 0;
+  background-color: #ffffff;
+}
+
+.markdown-preview-view.gost .mermaid svg {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.markdown-preview-view.gost div:has(> .mermaid) + div > p > em:only-child,
+.markdown-preview-view.gost .el-pre + .el-p p:has(> em:only-child) {
+  display: block;
+  text-align: center;
+  text-indent: 0;
+  font-style: normal;
+  margin-top: 2pt;
+  margin-bottom: 10pt;
 }
 
 /* --- Режим редактирования Live Preview (.markdown-source-view.gost) --- */
@@ -264,14 +323,22 @@
   .markdown-preview-view.gost h2,
   .markdown-preview-view.gost h3,
   .markdown-preview-view.gost h4,
+  .markdown-preview-view.gost p:has(+ table),
   .markdown-preview-view.gost .el-p:has(+ .el-table) {
     break-after: avoid;
     page-break-after: avoid;
   }
 
   .markdown-preview-view.gost table {
-    font-size: 11.5pt !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: fixed !important;
+    font-size: 9.5pt;
     line-height: 1.15 !important;
+  }
+
+  .markdown-preview-view.gost thead {
+    display: table-header-group;
   }
 
   .markdown-preview-view.gost tr,

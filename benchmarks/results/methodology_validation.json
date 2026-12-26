@@ -1,0 +1,444 @@
+{
+  "timestamp_utc": "2026-12-21T21:27:10.520603+00:00",
+  "tariffs": {
+    "c_comp_per_hr_usd": 0.18,
+    "c_s3_per_gb_month_usd": 0.023,
+    "c_ssd_per_gb_month_usd": 0.12,
+    "delta_pref": 0.1
+  },
+  "calibration": {
+    "s3_gb": 0.3161,
+    "ch_l2_gb": 0.4021,
+    "ch_l3_gb": 0.1022,
+    "sec_per_part_2b": 0.644,
+    "sec_per_part_3b": 2.151,
+    "u_part_hr_2b": 0.00017888888888888889,
+    "u_part_hr_3b": 0.0005974999999999999,
+    "cal_u_query_c4": {
+      "A:level1_trino": 1.2669745928674502e-05,
+      "A:level2_ch": 1.1688158746982276e-06,
+      "B:level1_trino": 1.0033246559309037e-05,
+      "B:level2_ch": 9.345908526287875e-07,
+      "C:level1_trino": 5.4845833333333336e-05,
+      "C:level2_ch": 2.8567795620924847e-06,
+      "C:level3_ch_agg": 9.723538455058547e-06,
+      "C2:level1_trino": 4.43483126721763e-05,
+      "C2:level2_ch": 2.6722061657032757e-05,
+      "C2:level3_ch_agg": 2.6952597840755737e-05,
+      "C3:level1_trino": 2.266175125743027e-05,
+      "C3:level2_ch": 1.1248719918074756e-05,
+      "C3:level3_ch_agg": 6.675790754257907e-07,
+      "D:level1_trino": 6.022738061331055e-06,
+      "D:level2_ch": 3.895438990482302e-06,
+      "D:level2b_ch": 1.6691083733234897e-06
+    }
+  },
+  "err_sla": 0.0,
+  "mean_regret_R": 0.0,
+  "max_regret_R": 0.0,
+  "exact_match_rate": 1.0,
+  "profiles": [
+    {
+      "profile": {
+        "name": "V1_adhoc_low_volume",
+        "description": "Ad-hoc claims mart with JOIN, 1h/day activity (30k queries/mo), relaxed SLA",
+        "archetype_basis": "A",
+        "n_conc": 2,
+        "q_total_month": 30000,
+        "sla_p95_ms": 5000.0,
+        "sla_p99_ms": null,
+        "sla_fresh_sec": 3600.0,
+        "sync_interval_sec": 3600.0,
+        "q_type": "join",
+        "theta_cov": 0.1,
+        "has_fallback": false,
+        "lambda_retry": 0.01,
+        "lambda_mut": 0.0,
+        "k_part": 1,
+        "eps_max": 0.0
+      },
+      "predicted_choice": "1",
+      "empirical_optimal_choice": "1",
+      "matches_empirical_optimal": true,
+      "feasible_empirically": true,
+      "c_min_emp_usd": 0.0943,
+      "c_chosen_emp_usd": 0.0943,
+      "regret_R": 0.0,
+      "empirical_table": [
+        {
+          "config": "1",
+          "feasible": true,
+          "reason": "ok",
+          "p95_ms": 157.97,
+          "p99_ms": 192.59,
+          "fresh_bound_sec": 5.0,
+          "u_read_hr": 0.4334,
+          "u_maint_hr": 0.05,
+          "storage_usd": 0.0073,
+          "c_total_usd": 0.0943
+        },
+        {
+          "config": "2a",
+          "feasible": true,
+          "reason": "ok",
+          "p95_ms": 56.29,
+          "p99_ms": 57.22,
+          "fresh_bound_sec": 5.0,
+          "u_read_hr": 0.034,
+          "u_maint_hr": 0.5,
+          "storage_usd": 0.0555,
+          "c_total_usd": 0.1516
+        },
+        {
+          "config": "2b",
+          "feasible": false,
+          "reason": "freshness 3600.6s > 3600.0s",
+          "c_total_usd": null
+        },
+        {
+          "config": "3a",
+          "feasible": false,
+          "reason": "level_not_applicable",
+          "c_total_usd": null
+        },
+        {
+          "config": "3b",
+          "feasible": false,
+          "reason": "level_not_applicable",
+          "c_total_usd": null
+        }
+      ]
+    },
+    {
+      "profile": {
+        "name": "V2_ops_high_volume",
+        "description": "Interactive operational mart, 12h/day load (10M queries/mo), strict p95<=200ms",
+        "archetype_basis": "B",
+        "n_conc": 16,
+        "q_total_month": 10000000,
+        "sla_p95_ms": 200.0,
+        "sla_p99_ms": null,
+        "sla_fresh_sec": 1800.0,
+        "sync_interval_sec": 900.0,
+        "q_type": "flat-nonadd",
+        "theta_cov": 0.2,
+        "has_fallback": false,
+        "lambda_retry": 0.02,
+        "lambda_mut": 0.0,
+        "k_part": 2,
+        "eps_max": 0.0
+      },
+      "predicted_choice": "2a",
+      "empirical_optimal_choice": "2a",
+      "matches_empirical_optimal": true,
+      "feasible_empirically": true,
+      "c_min_emp_usd": 1.9009,
+      "c_chosen_emp_usd": 1.9009,
+      "regret_R": 0.0,
+      "empirical_table": [
+        {
+          "config": "1",
+          "feasible": false,
+          "reason": "p95 898.0ms > 200.0ms",
+          "c_total_usd": null
+        },
+        {
+          "config": "2a",
+          "feasible": true,
+          "reason": "ok",
+          "p95_ms": 98.64,
+          "p99_ms": 107.5,
+          "fresh_bound_sec": 5.0,
+          "u_read_hr": 9.7523,
+          "u_maint_hr": 0.5,
+          "storage_usd": 0.0555,
+          "c_total_usd": 1.9009
+        },
+        {
+          "config": "2b",
+          "feasible": true,
+          "reason": "ok",
+          "p95_ms": 98.64,
+          "p99_ms": 107.5,
+          "fresh_bound_sec": 901.29,
+          "u_read_hr": 9.7523,
+          "u_maint_hr": 1.0304,
+          "storage_usd": 0.0555,
+          "c_total_usd": 1.9964
+        },
+        {
+          "config": "3a",
+          "feasible": false,
+          "reason": "level_not_applicable",
+          "c_total_usd": null
+        },
+        {
+          "config": "3b",
+          "feasible": false,
+          "reason": "level_not_applicable",
+          "c_total_usd": null
+        }
+      ]
+    },
+    {
+      "profile": {
+        "name": "V3_exec_additive_clean",
+        "description": "Executive KPI dashboard (COUNT+SUM, 15M rows), clean stream, strict p99<=100ms",
+        "archetype_basis": "C3",
+        "n_conc": 16,
+        "q_total_month": 15000000,
+        "sla_p95_ms": null,
+        "sla_p99_ms": 100.0,
+        "sla_fresh_sec": 300.0,
+        "sync_interval_sec": 900.0,
+        "q_type": "flat-add",
+        "theta_cov": 1.0,
+        "has_fallback": false,
+        "lambda_retry": 0.0,
+        "lambda_mut": 0.0,
+        "k_part": 1,
+        "eps_max": 0.0
+      },
+      "predicted_choice": "3a",
+      "empirical_optimal_choice": "3a",
+      "matches_empirical_optimal": true,
+      "feasible_empirically": true,
+      "c_min_emp_usd": 1.4879,
+      "c_chosen_emp_usd": 1.4879,
+      "regret_R": 0.0,
+      "empirical_table": [
+        {
+          "config": "1",
+          "feasible": false,
+          "reason": "p99 1407.1ms > 100.0ms",
+          "c_total_usd": null
+        },
+        {
+          "config": "2a",
+          "feasible": false,
+          "reason": "p99 1492.2ms > 100.0ms",
+          "c_total_usd": null
+        },
+        {
+          "config": "2b",
+          "feasible": false,
+          "reason": "p99 1492.2ms > 100.0ms",
+          "c_total_usd": null
+        },
+        {
+          "config": "3a",
+          "feasible": true,
+          "reason": "ok",
+          "p95_ms": 52.57,
+          "p99_ms": 54.21,
+          "fresh_bound_sec": 5.0,
+          "u_read_hr": 7.7394,
+          "u_maint_hr": 0.15,
+          "storage_usd": 0.0678,
+          "c_total_usd": 1.4879
+        },
+        {
+          "config": "3b",
+          "feasible": false,
+          "reason": "freshness 902.2s > 300.0s",
+          "c_total_usd": null
+        }
+      ]
+    },
+    {
+      "profile": {
+        "name": "V4_exec_additive_dirty",
+        "description": "Same executive KPI dashboard, but with retries & mutations (k_part=3), 15min freshness",
+        "archetype_basis": "C3",
+        "n_conc": 16,
+        "q_total_month": 15000000,
+        "sla_p95_ms": null,
+        "sla_p99_ms": 100.0,
+        "sla_fresh_sec": 900.0,
+        "sync_interval_sec": 600.0,
+        "q_type": "flat-add",
+        "theta_cov": 1.0,
+        "has_fallback": false,
+        "lambda_retry": 0.03,
+        "lambda_mut": 0.02,
+        "k_part": 3,
+        "eps_max": 0.0
+      },
+      "predicted_choice": "3b",
+      "empirical_optimal_choice": "3b",
+      "matches_empirical_optimal": true,
+      "feasible_empirically": true,
+      "c_min_emp_usd": 2.8065,
+      "c_chosen_emp_usd": 2.8065,
+      "regret_R": 0.0,
+      "empirical_table": [
+        {
+          "config": "1",
+          "feasible": false,
+          "reason": "p99 1407.1ms > 100.0ms",
+          "c_total_usd": null
+        },
+        {
+          "config": "2a",
+          "feasible": false,
+          "reason": "p99 1492.2ms > 100.0ms",
+          "c_total_usd": null
+        },
+        {
+          "config": "2b",
+          "feasible": false,
+          "reason": "p99 1492.2ms > 100.0ms",
+          "c_total_usd": null
+        },
+        {
+          "config": "3a",
+          "feasible": false,
+          "reason": "3a_violates_eps_rec_under_anomalies",
+          "c_total_usd": null
+        },
+        {
+          "config": "3b",
+          "feasible": true,
+          "reason": "ok",
+          "p95_ms": 52.57,
+          "p99_ms": 54.21,
+          "fresh_bound_sec": 606.45,
+          "u_read_hr": 7.7394,
+          "u_maint_hr": 7.7436,
+          "storage_usd": 0.0195,
+          "c_total_usd": 2.8065
+        }
+      ]
+    },
+    {
+      "profile": {
+        "name": "V5_mutable_high_qps_local",
+        "description": "Mutable shipment_state mart, high concurrency (c=16), localized mutations (k_part=2)",
+        "archetype_basis": "D",
+        "n_conc": 16,
+        "q_total_month": 8000000,
+        "sla_p95_ms": 300.0,
+        "sla_p99_ms": null,
+        "sla_fresh_sec": 900.0,
+        "sync_interval_sec": 600.0,
+        "q_type": "flat-add",
+        "theta_cov": 0.0,
+        "has_fallback": false,
+        "lambda_retry": 0.02,
+        "lambda_mut": 0.1,
+        "k_part": 2,
+        "eps_max": 0.0
+      },
+      "predicted_choice": "2b",
+      "empirical_optimal_choice": "2b",
+      "matches_empirical_optimal": true,
+      "feasible_empirically": true,
+      "c_min_emp_usd": 3.9256,
+      "c_chosen_emp_usd": 3.9256,
+      "regret_R": 0.0,
+      "empirical_table": [
+        {
+          "config": "1",
+          "feasible": false,
+          "reason": "p95 504.3ms > 300.0ms",
+          "c_total_usd": null
+        },
+        {
+          "config": "2a",
+          "feasible": false,
+          "reason": "p95 602.9ms > 300.0ms",
+          "c_total_usd": null
+        },
+        {
+          "config": "2b",
+          "feasible": true,
+          "reason": "ok",
+          "p95_ms": 200.56,
+          "p99_ms": 234.25,
+          "fresh_bound_sec": 601.29,
+          "u_read_hr": 19.9551,
+          "u_maint_hr": 1.5456,
+          "storage_usd": 0.0555,
+          "c_total_usd": 3.9256
+        },
+        {
+          "config": "3a",
+          "feasible": false,
+          "reason": "level_not_applicable",
+          "c_total_usd": null
+        },
+        {
+          "config": "3b",
+          "feasible": false,
+          "reason": "level_not_applicable",
+          "c_total_usd": null
+        }
+      ]
+    },
+    {
+      "profile": {
+        "name": "V6_mutable_realtime_scattered",
+        "description": "Mutable shipment_state mart, strict 30s freshness + scattered mutations (k_part=14), c=8",
+        "archetype_basis": "D",
+        "n_conc": 8,
+        "q_total_month": 500000,
+        "sla_p95_ms": 250.0,
+        "sla_p99_ms": null,
+        "sla_fresh_sec": 30.0,
+        "sync_interval_sec": 60.0,
+        "q_type": "flat-add",
+        "theta_cov": 0.0,
+        "has_fallback": false,
+        "lambda_retry": 0.02,
+        "lambda_mut": 0.1,
+        "k_part": 14,
+        "eps_max": 0.0
+      },
+      "predicted_choice": "2a",
+      "empirical_optimal_choice": "2a",
+      "matches_empirical_optimal": true,
+      "feasible_empirically": true,
+      "c_min_emp_usd": 0.6345,
+      "c_chosen_emp_usd": 0.6345,
+      "regret_R": 0.0,
+      "empirical_table": [
+        {
+          "config": "1",
+          "feasible": false,
+          "reason": "p95 294.5ms > 250.0ms",
+          "c_total_usd": null
+        },
+        {
+          "config": "2a",
+          "feasible": true,
+          "reason": "ok",
+          "p95_ms": 200.59,
+          "p99_ms": 224.53,
+          "fresh_bound_sec": 5.0,
+          "u_read_hr": 2.7166,
+          "u_maint_hr": 0.5,
+          "storage_usd": 0.0555,
+          "c_total_usd": 0.6345
+        },
+        {
+          "config": "2b",
+          "feasible": false,
+          "reason": "freshness 69.0s > 30.0s",
+          "c_total_usd": null
+        },
+        {
+          "config": "3a",
+          "feasible": false,
+          "reason": "level_not_applicable",
+          "c_total_usd": null
+        },
+        {
+          "config": "3b",
+          "feasible": false,
+          "reason": "level_not_applicable",
+          "c_total_usd": null
+        }
+      ]
+    }
+  ]
+}

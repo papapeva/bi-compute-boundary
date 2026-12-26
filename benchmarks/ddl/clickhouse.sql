@@ -32,7 +32,7 @@ ENGINE = MergeTree
 PARTITION BY toYYYYMMDD(event_date)
 ORDER BY (sc_id, zone_id, flow_type, event_date, event_ts, shipment_id);
 
--- Уровень 2: мутабельное состояние отправлений (ReplacingMergeTree)
+-- Уровень 2а (вариант с ключом по идентификатору сущности): ReplacingMergeTree(updated_at)
 CREATE TABLE IF NOT EXISTS bench.shipment_state (
     shipment_id UInt64,
     sc_id UInt16,
@@ -41,15 +41,57 @@ CREATE TABLE IF NOT EXISTS bench.shipment_state (
     current_status LowCardinality(String),
     is_misrouted UInt8,
     is_lost UInt8,
+    is_deleted UInt8 DEFAULT 0,
     total_weight_kg Float64,
     created_at DateTime64(3, 'UTC'),
     updated_at DateTime64(3, 'UTC'),
     batch_id UInt64
 )
 ENGINE = ReplacingMergeTree(updated_at)
+PARTITION BY toYYYYMMDD(created_at)
 ORDER BY shipment_id;
 
--- Уровень 3: предрасчитанный агрегатный слой (AggregatingMergeTree + MV)
+-- Уровень 2а (строго изолированный вариант с идентичным ключом сортировки (sc_id, shipment_id) для отделения эффекта FINAL)
+CREATE TABLE IF NOT EXISTS bench.shipment_state_samekey (
+    shipment_id UInt64,
+    sc_id UInt16,
+    pvz_id UInt64,
+    flow_type LowCardinality(String),
+    current_status LowCardinality(String),
+    is_misrouted UInt8,
+    is_lost UInt8,
+    is_deleted UInt8 DEFAULT 0,
+    total_weight_kg Float64,
+    created_at DateTime64(3, 'UTC'),
+    updated_at DateTime64(3, 'UTC'),
+    batch_id UInt64
+)
+ENGINE = ReplacingMergeTree(updated_at)
+PARTITION BY toYYYYMMDD(created_at)
+ORDER BY (sc_id, shipment_id);
+
+-- Уровень 2б: очищенная витрина состояния отправлений (MergeTree, подмена партиций без FINAL)
+CREATE TABLE IF NOT EXISTS bench.shipment_state_2b (
+    shipment_id UInt64,
+    sc_id UInt16,
+    pvz_id UInt64,
+    flow_type LowCardinality(String),
+    current_status LowCardinality(String),
+    is_misrouted UInt8,
+    is_lost UInt8,
+    is_deleted UInt8 DEFAULT 0,
+    total_weight_kg Float64,
+    created_at DateTime64(3, 'UTC'),
+    updated_at DateTime64(3, 'UTC'),
+    batch_id UInt64
+)
+ENGINE = MergeTree
+PARTITION BY toYYYYMMDD(created_at)
+ORDER BY (sc_id, shipment_id);
+
+CREATE TABLE IF NOT EXISTS bench.shipment_state_staging AS bench.shipment_state_2b;
+
+-- Уровень 3а: предрассчитанный агрегатный слой (триггерная MV + AggregatingMergeTree)
 CREATE TABLE IF NOT EXISTS bench.agg_daily_sc_zone (
     event_date Date,
     sc_id UInt16,
@@ -57,13 +99,13 @@ CREATE TABLE IF NOT EXISTS bench.agg_daily_sc_zone (
     shift_id UInt16,
     flow_type LowCardinality(String),
     events_cnt AggregateFunction(count, UInt64),
-    unique_shipments AggregateFunction(uniqExact, UInt64),
+    unique_shipments AggregateFunction(uniq, UInt64),
     lead_time_quantiles AggregateFunction(quantiles(0.5, 0.95), UInt32),
     total_weight_kg AggregateFunction(sum, Float64)
 )
 ENGINE = AggregatingMergeTree
 PARTITION BY toYYYYMMDD(event_date)
-ORDER BY (event_date, sc_id, zone_id, shift_id, flow_type);
+ORDER BY (sc_id, zone_id, event_date, shift_id, flow_type);
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS bench.mv_agg_daily_sc_zone
 TO bench.agg_daily_sc_zone
@@ -75,7 +117,7 @@ SELECT
     shift_id,
     flow_type,
     countState(event_id) AS events_cnt,
-    uniqExactState(shipment_id) AS unique_shipments,
+    uniqState(shipment_id) AS unique_shipments,
     quantilesState(0.5, 0.95)(lead_time_sec) AS lead_time_quantiles,
     sumState(weight_kg) AS total_weight_kg
 FROM bench.cargo_movements
@@ -85,3 +127,7 @@ GROUP BY
     zone_id,
     shift_id,
     flow_type;
+
+-- Уровень 3б: агрегатный слой, пересобираемый партициями из очищенного ядра
+CREATE TABLE IF NOT EXISTS bench.agg_daily_sc_zone_3b AS bench.agg_daily_sc_zone;
+CREATE TABLE IF NOT EXISTS bench.agg_daily_sc_zone_staging AS bench.agg_daily_sc_zone;

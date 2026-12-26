@@ -1,0 +1,19 @@
+{
+  "timestamp_utc": "2026-12-23T16:32:20.542791+00:00",
+  "initial_rows": 100000,
+  "migrated_shipments_sc1_to_sc2": 1000,
+  "naive_upsert_without_old_key_tombstone": {
+    "rows_with_final_and_not_deleted": 101000,
+    "distinct_shipments": 100000,
+    "delta_rows_error": 1000,
+    "sc1_rows": 8334,
+    "sc2_rows": 9334
+  },
+  "paired_cdc_old_key_tombstone_plus_new_key": {
+    "rows_with_final_and_not_deleted": 100000,
+    "distinct_shipments": 100000,
+    "delta_rows_error": 0,
+    "sc1_rows": 7334,
+    "sc2_rows": 9334
+  }
+}

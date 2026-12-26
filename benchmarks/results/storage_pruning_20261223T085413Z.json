@@ -1,0 +1,106 @@
+{
+  "timestamp_utc": "2026-12-23T08:54:14.505198+00:00",
+  "s3_iceberg": {
+    "cargo_movements-68415cacd8764f1d8dd2b9675829a4d1": {
+      "bytes": 252173231,
+      "files": 35,
+      "data_files": 30,
+      "data_bytes": 252144214,
+      "mb_total": 240.49,
+      "mb_data": 240.46,
+      "metadata_mb": 0.03
+    },
+    "dim_pvz-ce2b5f01906942f39ce80a2bbeae31c5": {
+      "bytes": 61786,
+      "files": 6,
+      "data_files": 1,
+      "data_bytes": 39166,
+      "mb_total": 0.06,
+      "mb_data": 0.04,
+      "metadata_mb": 0.02
+    },
+    "shipment_state-4e27fae6c501488581e3617bc45c70df": {
+      "bytes": 30832262,
+      "files": 7,
+      "data_files": 2,
+      "data_bytes": 30806722,
+      "mb_total": 29.4,
+      "mb_data": 29.38,
+      "metadata_mb": 0.02
+    }
+  },
+  "clickhouse": {
+    "agg_daily_sc_zone": {
+      "parts": 30,
+      "rows": 51840,
+      "bytes_on_disk": 109371465,
+      "mb_on_disk": 104.3,
+      "uncompressed_mb": 117.75
+    },
+    "agg_daily_sc_zone_3b": {
+      "parts": 30,
+      "rows": 51840,
+      "bytes_on_disk": 109371465,
+      "mb_on_disk": 104.3,
+      "uncompressed_mb": 117.75
+    },
+    "cargo_movements": {
+      "parts": 120,
+      "rows": 15000000,
+      "bytes_on_disk": 381426300,
+      "mb_on_disk": 363.76,
+      "uncompressed_mb": 887.04
+    },
+    "dim_pvz": {
+      "parts": 1,
+      "rows": 10000,
+      "bytes_on_disk": 119725,
+      "mb_on_disk": 0.11,
+      "uncompressed_mb": 0.29
+    },
+    "shipment_state": {
+      "parts": 30,
+      "rows": 2000000,
+      "bytes_on_disk": 48878229,
+      "mb_on_disk": 46.61,
+      "uncompressed_mb": 99.29
+    },
+    "shipment_state_2b": {
+      "parts": 30,
+      "rows": 2000000,
+      "bytes_on_disk": 46581236,
+      "mb_on_disk": 44.42,
+      "uncompressed_mb": 99.3
+    },
+    "shipment_state_samekey": {
+      "parts": 30,
+      "rows": 2000000,
+      "bytes_on_disk": 46581248,
+      "mb_on_disk": 44.42,
+      "uncompressed_mb": 99.3
+    }
+  },
+  "s_agg_formula_verification": {
+    "day0_groups": 1728,
+    "est_30d_groups": 51840,
+    "avg_b_state_bytes": 2264.0,
+    "predicted_uncompressed_mb": 111.93,
+    "actual_uncompressed_mb": 117.75,
+    "uncompressed_rel_err_pct": 4.94,
+    "gamma_meta_compression": 0.9,
+    "predicted_disk_mb": 100.74,
+    "actual_disk_mb": 104.3,
+    "disk_rel_err_pct": 3.42
+  },
+  "c1_pruning_comparison": {
+    "trino_sorted_parquet": {
+      "leaf_input_rows": 1200000,
+      "leaf_input_size": "8.97MB",
+      "explain_analyze_excerpt": "    \u2502   count_0 := count(*)\n    \u2514\u2500 ScanFilterProject[table = iceberg:bench.cargo_movements$data@501646338532310766, filterPredicate = ((sc_id = integer '1') AND (zone_id = integer '1'))]\n           Layout: [event_date:date, flow_type:varchar]\n           Estimates: {rows: 15000000 (143.29MB), cpu: 286.35M, memory: 0B, network: 0B}/{rows: ? (?), cpu: 286.35M, memory: 0B, network: 0B}/{rows: ? (?), cpu: ?, memory: 0B, network: 0B}\n           CPU: 342.00ms (91.20%), Scheduled: 403.00ms (92.43%), Blocked: 0.00ns (0.00%), Output: 51882 rows (1012.50kB)\n           Input avg.: 40000.00 rows, Input std.dev.: 0.00%\n           flow_type := 8:flow_type:varchar\n           sc_id := 5:sc_id:integer\n           zone_id := 6:zone_id:integer\n           event_date := 4:event_date:date\n           Input: 1200000 rows (8.97MB), Filtered: 95.68%, Physical input: 1.76MB, Physical input time: 30.43ms, Splits: 30, Splits generation wait time: 7.38ms\n"
+    },
+    "clickhouse_mergetree": {
+      "read_rows": 983040,
+      "read_mb": 5.389
+    }
+  }
+}

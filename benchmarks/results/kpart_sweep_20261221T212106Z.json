@@ -1,0 +1,25 @@
+{
+  "timestamp_utc": "2026-12-21T21:22:30.659530+00:00",
+  "mode_2b_sweep": [
+    {
+      "mode": "2b_shipment_state",
+      "k_part": 30,
+      "rows_rebuilt": 1941177,
+      "extract_iceberg_sec": 14.031,
+      "load_and_replace_sec": 4.736,
+      "total_sec": 18.768,
+      "sec_per_partition": 0.626
+    }
+  ],
+  "mode_3b_sweep": [
+    {
+      "mode": "3b_agg_daily_sc_zone",
+      "k_part": 30,
+      "source_rows_rebuilt": 15020000,
+      "extract_iceberg_sec": 47.783,
+      "agg_load_replace_sec": 17.617,
+      "total_sec": 65.68,
+      "sec_per_partition": 2.189
+    }
+  ]
+}

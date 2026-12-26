@@ -1,0 +1,25 @@
+ts,archetype,level,container,cpu_pct,mem_raw
+2026-12-21T21:23:37.596062+00:00,D,level1_trino,bench-trino,405.25,3.572GiB / 4GiB
+2026-12-21T21:23:37.596062+00:00,D,level1_trino,bench-clickhouse,5.98,1.416GiB / 4GiB
+2026-12-21T21:23:41.655742+00:00,D,level1_trino,bench-trino,403.06,3.577GiB / 4GiB
+2026-12-21T21:23:41.655742+00:00,D,level1_trino,bench-clickhouse,30.9,1.418GiB / 4GiB
+2026-12-21T21:23:45.703737+00:00,D,level1_trino,bench-trino,401.59,3.573GiB / 4GiB
+2026-12-21T21:23:45.703737+00:00,D,level1_trino,bench-clickhouse,5.26,1.393GiB / 4GiB
+2026-12-21T21:23:49.274508+00:00,D,level1_trino,bench-trino,400.63,3.591GiB / 4GiB
+2026-12-21T21:23:49.274508+00:00,D,level1_trino,bench-clickhouse,6.91,1.402GiB / 4GiB
+2026-12-21T21:23:53.087813+00:00,D,level2_ch,bench-trino,13.31,3.593GiB / 4GiB
+2026-12-21T21:23:53.087813+00:00,D,level2_ch,bench-clickhouse,389.38,1.754GiB / 4GiB
+2026-12-21T21:23:57.136956+00:00,D,level2_ch,bench-trino,6.39,3.593GiB / 4GiB
+2026-12-21T21:23:57.136956+00:00,D,level2_ch,bench-clickhouse,385.83,1.693GiB / 4GiB
+2026-12-21T21:24:01.169153+00:00,D,level2_ch,bench-trino,7.0,3.593GiB / 4GiB
+2026-12-21T21:24:01.169153+00:00,D,level2_ch,bench-clickhouse,394.04,1.679GiB / 4GiB
+2026-12-21T21:24:05.225653+00:00,D,level2_ch,bench-trino,5.42,3.593GiB / 4GiB
+2026-12-21T21:24:05.225653+00:00,D,level2_ch,bench-clickhouse,387.99,1.712GiB / 4GiB
+2026-12-21T21:24:16.533365+00:00,D,level2b_ch,bench-trino,4.01,3.593GiB / 4GiB
+2026-12-21T21:24:16.533365+00:00,D,level2b_ch,bench-clickhouse,293.44,1.554GiB / 4GiB
+2026-12-21T21:24:20.561137+00:00,D,level2b_ch,bench-trino,4.17,3.593GiB / 4GiB
+2026-12-21T21:24:20.561137+00:00,D,level2b_ch,bench-clickhouse,323.37,1.629GiB / 4GiB
+2026-12-21T21:24:24.614634+00:00,D,level2b_ch,bench-trino,4.07,3.593GiB / 4GiB
+2026-12-21T21:24:24.614634+00:00,D,level2b_ch,bench-clickhouse,387.98,1.595GiB / 4GiB
+2026-12-21T21:24:28.677967+00:00,D,level2b_ch,bench-trino,4.05,3.593GiB / 4GiB
+2026-12-21T21:24:28.677967+00:00,D,level2b_ch,bench-clickhouse,333.81,1.661GiB / 4GiB

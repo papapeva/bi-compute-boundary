@@ -1,0 +1,87 @@
+{
+  "timestamp_utc": "2026-12-21T21:25:42.544032+00:00",
+  "s3_iceberg": {
+    "cargo_movements-36dd0afdd5e446bea38bffd624041e80": {
+      "bytes": 245637260,
+      "files": 41,
+      "data_files": 31,
+      "data_bytes": 245577231,
+      "mb_total": 234.26,
+      "mb_data": 234.2
+    },
+    "dim_pvz-94b8b7192bfd4fad8fa876ba6f50ccd8": {
+      "bytes": 61778,
+      "files": 6,
+      "data_files": 1,
+      "data_bytes": 39166,
+      "mb_total": 0.06,
+      "mb_data": 0.04
+    },
+    "shipment_state-a2516bef85ac4f248f997b78349f1fb8": {
+      "bytes": 93679252,
+      "files": 27,
+      "data_files": 6,
+      "data_bytes": 93535922,
+      "mb_total": 89.34,
+      "mb_data": 89.2
+    }
+  },
+  "clickhouse": {
+    "agg_daily_sc_zone": {
+      "parts": 61,
+      "rows": 95171,
+      "bytes_on_disk": 110546602,
+      "mb_on_disk": 105.43,
+      "uncompressed_mb": 121.02
+    },
+    "agg_daily_sc_zone_3b": {
+      "parts": 30,
+      "rows": 66740,
+      "bytes_on_disk": 109709802,
+      "mb_on_disk": 104.63,
+      "uncompressed_mb": 118.84
+    },
+    "agg_daily_sc_zone_staging": {
+      "parts": 30,
+      "rows": 66740,
+      "bytes_on_disk": 109709802,
+      "mb_on_disk": 104.63,
+      "uncompressed_mb": 118.84
+    },
+    "cargo_movements": {
+      "parts": 151,
+      "rows": 15070000,
+      "bytes_on_disk": 383868464,
+      "mb_on_disk": 366.09,
+      "uncompressed_mb": 891.18
+    },
+    "dim_pvz": {
+      "parts": 1,
+      "rows": 10000,
+      "bytes_on_disk": 119725,
+      "mb_on_disk": 0.11,
+      "uncompressed_mb": 0.29
+    },
+    "shipment_state": {
+      "parts": 6,
+      "rows": 2294118,
+      "bytes_on_disk": 55483248,
+      "mb_on_disk": 52.91,
+      "uncompressed_mb": 115.38
+    },
+    "shipment_state_2b": {
+      "parts": 150,
+      "rows": 1941177,
+      "bytes_on_disk": 47756714,
+      "mb_on_disk": 45.54,
+      "uncompressed_mb": 98.04
+    },
+    "shipment_state_staging": {
+      "parts": 150,
+      "rows": 1941177,
+      "bytes_on_disk": 47756714,
+      "mb_on_disk": 45.54,
+      "uncompressed_mb": 98.04
+    }
+  }
+}

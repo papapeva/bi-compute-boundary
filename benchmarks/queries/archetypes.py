@@ -1,24 +1,82 @@
-"""SQL scenarios for BI Archetypes A, B, C, D across Levels 1, 2, and 3."""
+"""SQL scenarios for BI Archetypes A, B, C, D and 2D Factorial Grid across Levels 1, 2, and 3."""
 
 from __future__ import annotations
 
 import random
 
+SELECTIVITY_WHERE = {
+    "s0035": lambda sc_id, zone_id, engine: f"sc_id = {sc_id} AND zone_id = {zone_id}",
+    "s0208": lambda sc_id, zone_id, engine: f"sc_id = {sc_id} AND zone_id BETWEEN 1 AND 6",
+    "s0833": lambda sc_id, zone_id, engine: f"sc_id = {sc_id}",
+    "s3333": lambda sc_id, zone_id, engine: "sc_id BETWEEN 1 AND 4",
+    "s5000": lambda sc_id, zone_id, engine: "sc_id BETWEEN 1 AND 6",
+    "s7500": lambda sc_id, zone_id, engine: "sc_id BETWEEN 1 AND 9",
+    "s1000": lambda sc_id, zone_id, engine: "1 = 1",
+}
 
-def get_query(archetype: str, level: str, rng: random.Random, num_days: int = 7) -> str:
-    """Return an engine-specific SQL query for the given archetype and level.
 
-    Levels:
-      - level1_trino: Lakehouse on-the-fly (Trino + Iceberg)
-      - level2_ch: Columnar mart on-the-fly (ClickHouse MergeTree / ReplacingMergeTree)
-      - level3_ch_agg: Pre-aggregated OLAP layer (ClickHouse AggregatingMergeTree)
-    """
+def get_query(archetype: str, level: str, rng: random.Random, num_days: int = 30) -> str:
+    """Return an engine-specific SQL query for the given archetype and level."""
     sc_id = rng.randint(1, 12)
     zone_id = rng.randint(1, 24)
     day_offset = rng.randint(0, max(0, num_days - 1))
 
+    # 2D Factorial Grid: F_<s0035|s0208|s0833|s3333|s1000>_<add|uniq|quant>
+    if archetype.startswith("F_"):
+        _, sel_key, agg_key = archetype.split("_")
+        where_clause = SELECTIVITY_WHERE[sel_key](sc_id, zone_id, level)
+        where_sql = "" if sel_key == "s1000" else f"WHERE {where_clause}"
+
+        if level == "level1_trino":
+            if agg_key == "add":
+                proj = "COUNT(*) AS events_cnt, ROUND(SUM(weight_kg), 2) AS total_weight"
+            elif agg_key == "uniq":
+                proj = "APPROX_DISTINCT(shipment_id) AS unique_shipments"
+            elif agg_key == "quant":
+                proj = "APPROX_PERCENTILE(lead_time_sec, 0.95) AS p95_lead_time"
+            else:
+                raise ValueError(agg_key)
+            return f"""
+                SELECT event_date, flow_type, {proj}
+                FROM iceberg.bench.cargo_movements
+                {where_sql}
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+        if level == "level2_ch":
+            if agg_key == "add":
+                proj = "count() AS events_cnt, round(sum(weight_kg), 2) AS total_weight"
+            elif agg_key == "uniq":
+                proj = "uniq(shipment_id) AS unique_shipments"
+            elif agg_key == "quant":
+                proj = "quantile(0.95)(lead_time_sec) AS p95_lead_time"
+            else:
+                raise ValueError(agg_key)
+            return f"""
+                SELECT event_date, flow_type, {proj}
+                FROM bench.cargo_movements
+                {where_sql}
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+        if level == "level3_ch_agg":
+            if agg_key == "add":
+                proj = "countMerge(events_cnt) AS events_cnt, round(sumMerge(total_weight_kg), 2) AS total_weight"
+            elif agg_key == "uniq":
+                proj = "uniqMerge(unique_shipments) AS unique_shipments"
+            elif agg_key == "quant":
+                proj = "quantilesMerge(0.5, 0.95)(lead_time_quantiles)[2] AS p95_lead_time"
+            else:
+                raise ValueError(agg_key)
+            return f"""
+                SELECT event_date, flow_type, {proj}
+                FROM bench.agg_daily_sc_zone
+                {where_sql}
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+
     if archetype == "A":
-        # Archetype A: Ad-hoc / claims reconciliation with JOIN to dim_pvz
         if level == "level1_trino":
             return f"""
                 SELECT
@@ -57,7 +115,6 @@ def get_query(archetype: str, level: str, rng: random.Random, num_days: int = 7)
             """
 
     elif archetype == "B":
-        # Archetype B: Operational SC manager mart (zone load & forward/return split by shift)
         if level == "level1_trino":
             return f"""
                 SELECT
@@ -88,66 +145,134 @@ def get_query(archetype: str, level: str, rng: random.Random, num_days: int = 7)
             """
 
     elif archetype == "C":
-        # Archetype C: High-QPS executive dashboard on fixed grid (date x sc x zone x shift x flow)
         if level == "level1_trino":
             return f"""
                 SELECT
-                    event_date,
-                    sc_id,
-                    zone_id,
-                    flow_type,
+                    event_date, sc_id, zone_id, flow_type,
                     COUNT(*) AS events_cnt,
                     COUNT(DISTINCT shipment_id) AS unique_shipments,
                     APPROX_PERCENTILE(lead_time_sec, 0.95) AS p95_lead_time,
                     ROUND(SUM(weight_kg), 2) AS total_weight
                 FROM iceberg.bench.cargo_movements
-                WHERE sc_id = {sc_id}
-                  AND zone_id = {zone_id}
+                WHERE sc_id = {sc_id} AND zone_id = {zone_id}
                 GROUP BY event_date, sc_id, zone_id, flow_type
                 ORDER BY event_date, flow_type
             """
         if level == "level2_ch":
             return f"""
                 SELECT
-                    event_date,
-                    sc_id,
-                    zone_id,
-                    flow_type,
+                    event_date, sc_id, zone_id, flow_type,
                     count() AS events_cnt,
                     uniqExact(shipment_id) AS unique_shipments,
                     quantile(0.95)(lead_time_sec) AS p95_lead_time,
                     round(sum(weight_kg), 2) AS total_weight
                 FROM bench.cargo_movements
-                WHERE sc_id = {sc_id}
-                  AND zone_id = {zone_id}
+                WHERE sc_id = {sc_id} AND zone_id = {zone_id}
                 GROUP BY event_date, sc_id, zone_id, flow_type
                 ORDER BY event_date, flow_type
             """
         if level == "level3_ch_agg":
             return f"""
                 SELECT
-                    event_date,
-                    sc_id,
-                    zone_id,
-                    flow_type,
+                    event_date, sc_id, zone_id, flow_type,
                     countMerge(events_cnt) AS events_cnt,
-                    uniqExactMerge(unique_shipments) AS unique_shipments,
+                    uniqMerge(unique_shipments) AS unique_shipments,
                     quantilesMerge(0.5, 0.95)(lead_time_quantiles)[2] AS p95_lead_time,
                     round(sumMerge(total_weight_kg), 2) AS total_weight
                 FROM bench.agg_daily_sc_zone
-                WHERE sc_id = {sc_id}
-                  AND zone_id = {zone_id}
+                WHERE sc_id = {sc_id} AND zone_id = {zone_id}
                 GROUP BY event_date, sc_id, zone_id, flow_type
                 ORDER BY event_date, flow_type
             """
 
+    elif archetype == "C2":
+        if level == "level1_trino":
+            return """
+                SELECT event_date, flow_type,
+                    COUNT(*) AS events_cnt,
+                    APPROX_DISTINCT(shipment_id) AS unique_shipments,
+                    ROUND(SUM(weight_kg), 2) AS total_weight
+                FROM iceberg.bench.cargo_movements
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+        if level == "level2_ch":
+            return """
+                SELECT event_date, flow_type,
+                    count() AS events_cnt,
+                    uniq(shipment_id) AS unique_shipments,
+                    round(sum(weight_kg), 2) AS total_weight
+                FROM bench.cargo_movements
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+        if level == "level3_ch_agg":
+            return """
+                SELECT event_date, flow_type,
+                    countMerge(events_cnt) AS events_cnt,
+                    uniqMerge(unique_shipments) AS unique_shipments,
+                    round(sumMerge(total_weight_kg), 2) AS total_weight
+                FROM bench.agg_daily_sc_zone
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+
+    elif archetype == "C2_exact":
+        if level == "level1_trino":
+            return """
+                SELECT event_date, flow_type,
+                    COUNT(*) AS events_cnt,
+                    COUNT(DISTINCT shipment_id) AS unique_shipments,
+                    ROUND(SUM(weight_kg), 2) AS total_weight
+                FROM iceberg.bench.cargo_movements
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+        if level == "level2_ch":
+            return """
+                SELECT event_date, flow_type,
+                    count() AS events_cnt,
+                    uniqExact(shipment_id) AS unique_shipments,
+                    round(sum(weight_kg), 2) AS total_weight
+                FROM bench.cargo_movements
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+
+    elif archetype == "C3":
+        if level == "level1_trino":
+            return """
+                SELECT event_date, flow_type,
+                    COUNT(*) AS events_cnt,
+                    ROUND(SUM(weight_kg), 2) AS total_weight
+                FROM iceberg.bench.cargo_movements
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+        if level == "level2_ch":
+            return """
+                SELECT event_date, flow_type,
+                    count() AS events_cnt,
+                    round(sum(weight_kg), 2) AS total_weight
+                FROM bench.cargo_movements
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+        if level == "level3_ch_agg":
+            return """
+                SELECT event_date, flow_type,
+                    countMerge(events_cnt) AS events_cnt,
+                    round(sumMerge(total_weight_kg), 2) AS total_weight
+                FROM bench.agg_daily_sc_zone
+                GROUP BY event_date, flow_type
+                ORDER BY event_date, flow_type
+            """
+
     elif archetype == "D":
-        # Archetype D: Mutable shipment_state stress mart
         if level == "level1_trino":
             return f"""
                 SELECT
-                    current_status,
-                    flow_type,
+                    current_status, flow_type,
                     COUNT(*) AS shipments_cnt,
                     SUM(CASE WHEN is_misrouted THEN 1 ELSE 0 END) AS misrouted_cnt,
                     SUM(CASE WHEN is_lost THEN 1 ELSE 0 END) AS lost_cnt,
@@ -160,14 +285,52 @@ def get_query(archetype: str, level: str, rng: random.Random, num_days: int = 7)
         if level == "level2_ch":
             return f"""
                 SELECT
-                    current_status,
-                    flow_type,
+                    current_status, flow_type,
                     count() AS shipments_cnt,
                     sum(is_misrouted) AS misrouted_cnt,
                     sum(is_lost) AS lost_cnt,
                     round(sum(total_weight_kg), 2) AS total_weight
                 FROM bench.shipment_state FINAL
-                WHERE sc_id = {sc_id}
+                WHERE sc_id = {sc_id} AND is_deleted = 0
+                GROUP BY current_status, flow_type
+                ORDER BY shipments_cnt DESC
+            """
+        if level == "level2_samekey_final":
+            return f"""
+                SELECT
+                    current_status, flow_type,
+                    count() AS shipments_cnt,
+                    sum(is_misrouted) AS misrouted_cnt,
+                    sum(is_lost) AS lost_cnt,
+                    round(sum(total_weight_kg), 2) AS total_weight
+                FROM bench.shipment_state_samekey FINAL
+                WHERE sc_id = {sc_id} AND is_deleted = 0
+                GROUP BY current_status, flow_type
+                ORDER BY shipments_cnt DESC
+            """
+        if level == "level2_samekey_nofinal":
+            return f"""
+                SELECT
+                    current_status, flow_type,
+                    count() AS shipments_cnt,
+                    sum(is_misrouted) AS misrouted_cnt,
+                    sum(is_lost) AS lost_cnt,
+                    round(sum(total_weight_kg), 2) AS total_weight
+                FROM bench.shipment_state_samekey
+                WHERE sc_id = {sc_id} AND is_deleted = 0
+                GROUP BY current_status, flow_type
+                ORDER BY shipments_cnt DESC
+            """
+        if level == "level2b_ch":
+            return f"""
+                SELECT
+                    current_status, flow_type,
+                    count() AS shipments_cnt,
+                    sum(is_misrouted) AS misrouted_cnt,
+                    sum(is_lost) AS lost_cnt,
+                    round(sum(total_weight_kg), 2) AS total_weight
+                FROM bench.shipment_state_2b
+                WHERE sc_id = {sc_id} AND is_deleted = 0
                 GROUP BY current_status, flow_type
                 ORDER BY shipments_cnt DESC
             """

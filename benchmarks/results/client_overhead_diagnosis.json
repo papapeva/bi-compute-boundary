@@ -1,0 +1,32 @@
+{
+  "timestamp_utc": "2026-12-21T22:54:43.249369+00:00",
+  "host_ch_http_default": {
+    "n": 40,
+    "p50_ms": 44.02,
+    "p95_ms": 48.08,
+    "mean_ms": 44.4,
+    "min_ms": 43.54
+  },
+  "host_trino_http_default": {
+    "n": 25,
+    "p50_ms": 60.39,
+    "p95_ms": 63.56,
+    "mean_ms": 60.6,
+    "min_ms": 58.42
+  },
+  "host_ch_http_tcp_nodelay": {
+    "n": 40,
+    "p50_ms": 44.09,
+    "p95_ms": 48.16,
+    "mean_ms": 45.09,
+    "min_ms": 43.69
+  },
+  "host_trino_http_tcp_nodelay": {
+    "n": 25,
+    "p50_ms": 60.62,
+    "p95_ms": 64.2,
+    "mean_ms": 60.87,
+    "min_ms": 58.64
+  },
+  "inside_container_ch_native_tail": "60%\t\t0.001 sec.\t\n70%\t\t0.001 sec.\t\n80%\t\t0.001 sec.\t\n90%\t\t0.001 sec.\t\n95%\t\t0.001 sec.\t\n99%\t\t0.008 sec.\t\n99.9%\t\t0.008 sec.\t\n99.99%\t\t0.008 sec."
+}

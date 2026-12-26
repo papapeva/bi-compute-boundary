@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -51,7 +52,7 @@ SCALE_PRESETS: dict[str, ScalePreset] = {
 DEFAULT_SEED = 42
 
 TRINO_CONFIG = {
-    "host": "localhost",
+    "host": os.environ.get("BENCH_TRINO_HOST", "127.0.0.1"),
     "port": 8080,
     "user": "bench",
     "catalog": "iceberg",
@@ -59,7 +60,7 @@ TRINO_CONFIG = {
 }
 
 CLICKHOUSE_CONFIG = {
-    "host": "localhost",
+    "host": os.environ.get("BENCH_CH_HOST", "127.0.0.1"),
     "port": 8123,
     "username": "bench",
     "password": "bench_password",
@@ -67,7 +68,7 @@ CLICKHOUSE_CONFIG = {
 }
 
 MINIO_CONFIG = {
-    "endpoint_url": "http://localhost:9000",
+    "endpoint_url": os.environ.get("BENCH_MINIO_ENDPOINT", "http://127.0.0.1:9000"),
     "aws_access_key_id": "admin",
     "aws_secret_access_key": "password123",
     "region_name": "us-east-1",

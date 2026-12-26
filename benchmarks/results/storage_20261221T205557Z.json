@@ -1,0 +1,73 @@
+{
+  "timestamp_utc": "2026-12-21T20:55:58.295960+00:00",
+  "s3_iceberg": {
+    "cargo_movements-36dd0afdd5e446bea38bffd624041e80": {
+      "bytes": 245237431,
+      "files": 35,
+      "data_files": 30,
+      "data_bytes": 245208205,
+      "mb_total": 233.88,
+      "mb_data": 233.85
+    },
+    "dim_pvz-94b8b7192bfd4fad8fa876ba6f50ccd8": {
+      "bytes": 61778,
+      "files": 6,
+      "data_files": 1,
+      "data_bytes": 39166,
+      "mb_total": 0.06,
+      "mb_data": 0.04
+    },
+    "shipment_state-a2516bef85ac4f248f997b78349f1fb8": {
+      "bytes": 31524722,
+      "files": 7,
+      "data_files": 2,
+      "data_bytes": 31499176,
+      "mb_total": 30.06,
+      "mb_data": 30.04
+    }
+  },
+  "clickhouse": {
+    "agg_daily_sc_zone": {
+      "parts": 30,
+      "rows": 51840,
+      "bytes_on_disk": 109371465,
+      "mb_on_disk": 104.3,
+      "uncompressed_mb": 117.75
+    },
+    "agg_daily_sc_zone_3b": {
+      "parts": 30,
+      "rows": 51840,
+      "bytes_on_disk": 109371465,
+      "mb_on_disk": 104.3,
+      "uncompressed_mb": 117.75
+    },
+    "cargo_movements": {
+      "parts": 120,
+      "rows": 15000000,
+      "bytes_on_disk": 381426300,
+      "mb_on_disk": 363.76,
+      "uncompressed_mb": 887.04
+    },
+    "dim_pvz": {
+      "parts": 1,
+      "rows": 10000,
+      "bytes_on_disk": 119725,
+      "mb_on_disk": 0.11,
+      "uncompressed_mb": 0.29
+    },
+    "shipment_state": {
+      "parts": 4,
+      "rows": 2000000,
+      "bytes_on_disk": 50008489,
+      "mb_on_disk": 47.69,
+      "uncompressed_mb": 99.27
+    },
+    "shipment_state_2b": {
+      "parts": 120,
+      "rows": 2000000,
+      "bytes_on_disk": 48246289,
+      "mb_on_disk": 46.01,
+      "uncompressed_mb": 99.29
+    }
+  }
+}

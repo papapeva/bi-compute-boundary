@@ -108,6 +108,29 @@ services:
     cpus: "4.0"
     mem_limit: 6g
 
+  runner:
+    image: tabulario/spark-iceberg:latest
+    container_name: bench-runner
+    entrypoint: ["sleep", "infinity"]
+    depends_on:
+      minio:
+        condition: service_healthy
+      trino:
+        condition: service_started
+      clickhouse:
+        condition: service_started
+    environment:
+      PYTHONPATH: /workspace:/opt/runner_site
+      BENCH_TRINO_HOST: bench-trino
+      BENCH_CH_HOST: bench-clickhouse
+      BENCH_MINIO_ENDPOINT: http://bench-minio:9000
+    volumes:
+      - ..:/workspace
+      - runner_site:/opt/runner_site
+    cpus: "4.0"
+    mem_limit: 4g
+
 volumes:
   minio_data:
   clickhouse_data:
+  runner_site:

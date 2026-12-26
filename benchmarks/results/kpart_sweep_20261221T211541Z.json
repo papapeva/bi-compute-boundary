@@ -1,0 +1,79 @@
+{
+  "timestamp_utc": "2026-12-21T21:16:52.659350+00:00",
+  "mode_2b_sweep": [
+    {
+      "mode": "2b_shipment_state",
+      "k_part": 1,
+      "rows_rebuilt": 66678,
+      "extract_iceberg_sec": 0.63,
+      "load_and_replace_sec": 0.393,
+      "total_sec": 1.023,
+      "sec_per_partition": 1.023
+    },
+    {
+      "mode": "2b_shipment_state",
+      "k_part": 3,
+      "rows_rebuilt": 200375,
+      "extract_iceberg_sec": 1.488,
+      "load_and_replace_sec": 0.536,
+      "total_sec": 2.024,
+      "sec_per_partition": 0.675
+    },
+    {
+      "mode": "2b_shipment_state",
+      "k_part": 7,
+      "rows_rebuilt": 467005,
+      "extract_iceberg_sec": 3.514,
+      "load_and_replace_sec": 1.107,
+      "total_sec": 4.622,
+      "sec_per_partition": 0.66
+    },
+    {
+      "mode": "2b_shipment_state",
+      "k_part": 14,
+      "rows_rebuilt": 933342,
+      "extract_iceberg_sec": 6.901,
+      "load_and_replace_sec": 2.117,
+      "total_sec": 9.019,
+      "sec_per_partition": 0.644
+    }
+  ],
+  "mode_3b_sweep": [
+    {
+      "mode": "3b_agg_daily_sc_zone",
+      "k_part": 1,
+      "source_rows_rebuilt": 474570,
+      "extract_iceberg_sec": 1.335,
+      "agg_load_replace_sec": 0.685,
+      "total_sec": 2.274,
+      "sec_per_partition": 2.274
+    },
+    {
+      "mode": "3b_agg_daily_sc_zone",
+      "k_part": 3,
+      "source_rows_rebuilt": 1424263,
+      "extract_iceberg_sec": 4.465,
+      "agg_load_replace_sec": 1.838,
+      "total_sec": 6.563,
+      "sec_per_partition": 2.188
+    },
+    {
+      "mode": "3b_agg_daily_sc_zone",
+      "k_part": 7,
+      "source_rows_rebuilt": 3318762,
+      "extract_iceberg_sec": 10.937,
+      "agg_load_replace_sec": 3.808,
+      "total_sec": 15.015,
+      "sec_per_partition": 2.145
+    },
+    {
+      "mode": "3b_agg_daily_sc_zone",
+      "k_part": 14,
+      "source_rows_rebuilt": 6642594,
+      "extract_iceberg_sec": 22.148,
+      "agg_load_replace_sec": 7.693,
+      "total_sec": 30.112,
+      "sec_per_partition": 2.151
+    }
+  ]
+}

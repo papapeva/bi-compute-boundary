@@ -13,12 +13,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "thesis/introduction.md",
+                "file": "thesis/chapter_1.md",
                 "mode": "preview",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "introduction"
+              "title": "chapter_1"
             }
           }
         ]
@@ -190,20 +193,22 @@
   },
   "active": "036d2dd8a35c0421",
   "lastOpenFiles": [
-    "thesis/chapter_1.md",
     "thesis/introduction.md",
+    "thesis/chapter_1.md",
     "thesis/chapter_2.md",
-    "knowledge/article_ideas.txt",
+    "benchmarks/runner/__pycache__/export_rev3_tables.cpython-312.pyc",
+    "benchmarks/results/20261223T163254Z_rev2_C2_exact_c6_c8_r5/all_repeats.json",
+    "benchmarks/results/20261223T163254Z_rev2_C2_exact_c6_c8_r5/summary_stats.json",
+    "benchmarks/runner/export_rev3_tables.py",
+    "benchmarks/results/20261223T163254Z_rev2_C2_exact_c6_c8_r5",
+    "benchmarks/results/20261223T160359Z_rev2_C2_exact_r5/all_repeats.json",
+    "benchmarks/results/20261223T160359Z_rev2_C2_exact_r5/summary_stats.json",
+    "benchmarks/results/20261223T160359Z_rev2_C2_exact_r5",
+    "benchmarks/results/20261223T155130Z_rev2_C2_long_r5/all_repeats.json",
+    "benchmarks/results/20261223T155130Z_rev2_C2_long_r5/summary_stats.json",
     "thesis/conclusion.md",
     "chapter_1.md",
     "thesis.md",
-    "benchmarks",
-    "config",
-    "thesis",
-    "knowledge/data_model.txt",
-    "knowledge/cases_olap.txt",
-    "knowledge/cases_mart.txt",
-    "knowledge/cases_lakehouse.txt",
     "introduction.md",
     "chapter_2.md",
     "conclusion.md",
